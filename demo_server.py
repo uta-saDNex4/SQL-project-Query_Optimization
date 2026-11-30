@@ -672,9 +672,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
   }
   body.projector-mode { font-size: 17px; }
 
-  /* Left Navigation Rail */
   aside.rail {
-    width: 230px;
+    width: 225px;
     flex-shrink: 0;
     background: linear-gradient(180deg, #0B192C 0%, var(--rail) 100%);
     color: #E2E8F0;
@@ -745,11 +744,10 @@ HTML_PAGE = r"""<!DOCTYPE html>
   }
   .proj-btn.active { background: var(--emerald); border-color: #6EE7B7; }
 
-  /* Main Workspace */
   main.workspace {
     flex: 1;
     min-width: 0;
-    padding: 20px 26px 48px;
+    padding: 18px 26px 48px;
     max-width: 1440px;
   }
   .panel { display: none; }
@@ -763,17 +761,32 @@ HTML_PAGE = r"""<!DOCTYPE html>
     .rail-footer { border-top: none; padding-top: 0; flex-direction: row; }
   }
 
-  /* Top Control Deck */
+  /* Quick Guide Banner for first-time testers */
+  .guide-tip {
+    background: linear-gradient(90deg, #EFF6FF 0%, #F0FDF4 100%);
+    border: 1px solid #BFDBFE;
+    border-radius: 10px;
+    padding: 9px 14px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
   .control-deck {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 14px 18px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
   .deck-top {
     display: flex;
@@ -806,7 +819,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .scenario-select {
     flex: 1;
     min-width: 260px;
-    padding: 9px 12px;
+    padding: 10px 12px;
     border-radius: 9px;
     border: 1px solid var(--border-strong);
     background: var(--surface-2);
@@ -819,35 +832,36 @@ HTML_PAGE = r"""<!DOCTYPE html>
     background: var(--surface-2);
     border: 1px solid var(--border-strong);
     color: var(--navy);
-    padding: 9px 13px;
+    padding: 10px 14px;
     border-radius: 9px;
     font-weight: 700;
     cursor: pointer;
   }
   .icon-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
   .run-btn {
-    background: linear-gradient(135deg, var(--blue) 0%, #1D4ED8 100%);
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
     color: #fff;
     border: none;
-    padding: 10px 22px;
-    border-radius: 9px;
+    padding: 11px 24px;
+    border-radius: 10px;
     font-weight: 700;
-    font-size: 0.94rem;
+    font-size: 0.96rem;
     cursor: pointer;
-    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
     white-space: nowrap;
+    transition: transform 0.12s ease, box-shadow 0.15s ease;
   }
-  .run-btn:hover { filter: brightness(1.06); }
-  .run-btn:disabled { opacity: 0.6; cursor: wait; }
+  .run-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(37, 99, 235, 0.42); }
+  .run-btn:disabled { opacity: 0.7; cursor: wait; transform: none; }
 
   .summary-strip {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 0.88rem;
+    font-size: 0.87rem;
     color: var(--text-2);
-    background: var(--blue-soft);
-    padding: 8px 14px;
+    background: var(--surface-2);
+    padding: 8px 12px;
     border-radius: 8px;
     border-left: 4px solid var(--blue);
   }
@@ -861,17 +875,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
     white-space: nowrap;
   }
 
-  /* Hero Visual Stage (SVG + Stepper) */
+  /* Hero Visual Stage */
   .visual-stage {
     display: grid;
     grid-template-columns: 1.65fr 1fr;
     gap: 16px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
-  @media (max-width: 1120px) {
-    .visual-stage { grid-template-columns: 1fr; }
-  }
-  .svg-card {
+  @media (max-width: 1120px) { .visual-stage { grid-template-columns: 1fr; } }
+
+  .svg-card, .stepper-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -891,54 +904,78 @@ HTML_PAGE = r"""<!DOCTYPE html>
     font-size: 0.88rem;
     color: var(--navy);
   }
+  .live-cost-bar {
+    padding: 10px 16px;
+    background: #FAFBFD;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.8rem;
+  }
+  .cost-track {
+    flex: 1;
+    height: 12px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .cost-bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease;
+  }
   .svg-canvas-wrap {
     flex: 1;
-    min-height: 290px;
+    min-height: 280px;
     background-color: #FAFBFD;
     background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
     background-size: 18px 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: 10px;
   }
-  .svg-canvas-wrap svg {
-    width: 100%;
-    height: auto;
-    max-height: 310px;
-  }
+  .svg-canvas-wrap svg { width: 100%; height: auto; max-height: 300px; overflow: visible; }
 
-  .stepper-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  /* Smooth SVG Element Animations */
+  .anim-node {
+    transition: transform 0.65s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.45s ease;
   }
-  .step-list {
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    flex: 1;
+  .anim-rect {
+    transition: fill 0.45s ease, stroke 0.45s ease, stroke-width 0.3s ease;
   }
+  .flow-dash {
+    stroke-dasharray: 7 5;
+    animation: dashMove 1.1s linear infinite;
+  }
+  @keyframes dashMove { to { stroke-dashoffset: -24; } }
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 2px rgba(37,99,235,0.25)); }
+    50% { filter: drop-shadow(0 0 10px rgba(37,99,235,0.6)); }
+  }
+  .active-glow { animation: pulseGlow 1.6s ease-in-out infinite; }
+
+  .step-list { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
   .step-item {
     border: 1px solid var(--border);
     background: var(--surface-2);
     border-radius: 9px;
     padding: 9px 12px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.25s ease;
     border-left: 4px solid var(--border-strong);
+    opacity: 0.72;
   }
-  .step-item:hover { border-color: var(--blue); }
+  .step-item:hover { opacity: 1; border-color: var(--blue); }
   .step-item.active {
+    opacity: 1;
     background: var(--blue-soft);
     border-color: var(--blue);
     border-left-color: var(--blue);
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.16);
+    transform: translateX(3px);
   }
   .step-item.bad-step.active { background: var(--red-soft); border-color: var(--red); border-left-color: var(--red); }
   .step-item.good-step.active { background: var(--emerald-soft); border-color: var(--emerald); border-left-color: var(--emerald); }
@@ -950,14 +987,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
     background: var(--surface-2);
     display: flex;
     gap: 8px;
-    justify-content: space-between;
   }
   .ctl-btn {
     flex: 1;
     background: var(--surface);
     border: 1px solid var(--border-strong);
     color: var(--navy);
-    padding: 6px 10px;
+    padding: 7px 10px;
     border-radius: 7px;
     font-size: 0.8rem;
     font-weight: 700;
@@ -965,7 +1001,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
   }
   .ctl-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
 
-  /* Metrics & Benchmark Comparison */
   .kpi-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -989,11 +1024,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   .kpi.warn { background: var(--red-soft); border-color: #FECACA; }
   .kpi.warn .num { color: var(--red); font-size: 1.05rem; }
 
-  .diff-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 1080px) { .diff-grid { grid-template-columns: 1fr; } }
   .code-card {
     background: var(--surface);
@@ -1119,8 +1150,12 @@ HTML_PAGE = r"""<!DOCTYPE html>
 </aside>
 
 <main class="workspace">
-  <!-- VIEW 1: OPTIMIZATION LAB -->
   <section id="view-lab" class="panel active">
+    <div class="guide-tip">
+      <span><strong>Hướng dẫn nhanh:</strong> Chọn kịch bản bên dưới rồi nhấn <strong>&#9654; Run &amp; Animate Demo</strong> — mô hình sẽ tự động chạy qua 4 bước biến đổi song song với đo tốc độ thật trên 302.000+ dòng!</span>
+      <span id="anim-status" style="font-weight:700; color:var(--blue);">Sẵn sàng</span>
+    </div>
+
     <div class="control-deck">
       <div class="deck-top">
         <div class="filter-pills" id="cat-filters">
@@ -1130,7 +1165,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
           <button class="pill" onclick="filterGroup('19.6', this)">19.6–19.7 Joins &amp; Top-k</button>
           <button class="pill" onclick="filterGroup('19.8', this)">19.8–19.10 DW &amp; Semantic</button>
         </div>
-        <button id="run-preset-btn" class="run-btn" onclick="runCurrentPreset()">&#9654; Run Live Benchmark</button>
+        <button id="run-preset-btn" class="run-btn" onclick="runAndAnimatePreset()">&#9654; Run &amp; Animate Demo</button>
       </div>
 
       <div class="scenario-bar">
@@ -1145,45 +1180,48 @@ HTML_PAGE = r"""<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- HERO SVG VISUALIZER -->
+    <!-- HERO ANIMATED SVG STAGE -->
     <div class="visual-stage">
       <div class="svg-card">
         <div class="stage-head">
-          <span id="svg-stage-title">Sơ đồ minh họa thuật toán (Algorithm Step Diagram)</span>
-          <span id="svg-step-badge" style="color:var(--blue); font-size:0.8rem;">Step 1 / 4</span>
+          <span id="svg-stage-title">Mô phỏng trực quan quá trình tối ưu hóa</span>
+          <span id="svg-step-badge" style="color:var(--blue); font-size:0.82rem;">Step 1 / 4</span>
+        </div>
+        <div class="live-cost-bar">
+          <strong style="color:var(--navy); white-space:nowrap;">Chi phí ước lượng (I/O):</strong>
+          <div class="cost-track"><div id="cost-bar-fill" class="cost-bar-fill" style="width:100%; background:#DC2626;"></div></div>
+          <strong id="cost-pct-label" style="min-width:115px; text-align:right; color:#DC2626;">100% (Chưa tối ưu)</strong>
         </div>
         <div id="svg-canvas" class="svg-canvas-wrap"></div>
       </div>
 
       <div class="stepper-card">
         <div class="stage-head">
-          <span>Các bước thực hiện (Execution Steps)</span>
+          <span>Các bước biến đổi (Tự chạy khi ấn Run)</span>
         </div>
         <div id="step-list" class="step-list"></div>
         <div class="step-controls">
-          <button class="ctl-btn" onclick="stepMove(-1)">&#9664; Trước</button>
-          <button class="ctl-btn" onclick="playSteps()">&#9654; Tự động</button>
-          <button class="ctl-btn" onclick="stepMove(1)">Tiếp &#9654;</button>
+          <button class="ctl-btn" onclick="stepMove(-1)">&#9664; Bước trước</button>
+          <button class="ctl-btn" onclick="playSteps()">&#9654; Phát lại</button>
+          <button class="ctl-btn" onclick="stepMove(1)">Bước tiếp &#9654;</button>
         </div>
       </div>
     </div>
 
-    <!-- KPI METRICS -->
     <div class="kpi-row">
       <div class="kpi bad"><div class="lbl">Before (Chưa tối ưu)</div><div id="m-bad" class="num">--</div></div>
       <div class="kpi good"><div class="lbl">After (Đã tối ưu)</div><div id="m-good" class="num">--</div></div>
-      <div class="kpi speed"><div class="lbl">Tăng tốc (Speedup)</div><div id="m-speed" class="num">--</div></div>
-      <div id="m-rows-box" class="kpi"><div class="lbl">Kết quả (Rows)</div><div id="m-rows" class="num">--</div></div>
+      <div class="kpi speed"><div class="lbl">Cải thiện tốc độ</div><div id="m-speed" class="num">--</div></div>
+      <div id="m-rows-box" class="kpi"><div class="lbl">Số dòng kết quả</div><div id="m-rows" class="num">--</div></div>
     </div>
 
-    <!-- SQL & EXPLAIN COMPARISON -->
     <div class="diff-grid">
       <div class="code-card">
         <div class="code-head bad"><span id="bad-label">Before</span><span id="bad-time"></span></div>
         <div class="code-body">
           <pre id="bad-sql" class="sql-box"></pre>
           <strong style="font-size:0.8rem; color:var(--navy);">EXPLAIN QUERY PLAN (BEFORE):</strong>
-          <div id="bad-plan" class="plan-list"><div class="p-node"><span class="p-tag">WAIT</span><span>Bấm "Run Live Benchmark" để đo trên 302k+ dòng.</span></div></div>
+          <div id="bad-plan" class="plan-list"><div class="p-node"><span class="p-tag">WAIT</span><span>Nhấn "Run &amp; Animate Demo" ở trên để chạy thật.</span></div></div>
         </div>
       </div>
       <div class="code-card">
@@ -1191,7 +1229,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         <div class="code-body">
           <pre id="good-sql" class="sql-box"></pre>
           <strong style="font-size:0.8rem; color:var(--navy);">EXPLAIN QUERY PLAN (AFTER):</strong>
-          <div id="good-plan" class="plan-list"><div class="p-node"><span class="p-tag">WAIT</span><span>Bấm "Run Live Benchmark" để đo trên 302k+ dòng.</span></div></div>
+          <div id="good-plan" class="plan-list"><div class="p-node"><span class="p-tag">WAIT</span><span>Nhấn "Run &amp; Animate Demo" ở trên để chạy thật.</span></div></div>
         </div>
       </div>
     </div>
@@ -1204,7 +1242,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
     </div>
   </section>
 
-  <!-- VIEW 2: SQL PLAYGROUND -->
   <section id="view-sandbox" class="panel">
     <div class="card">
       <h2 style="margin:0 0 10px; font-size:1.15rem; color:var(--navy);">SQL Playground (Read-Only Sandbox &bull; Timeout 4s)</h2>
@@ -1228,7 +1265,6 @@ LIMIT 15;</textarea>
     </div>
   </section>
 
-  <!-- VIEW 3: CATALOG & HISTOGRAMS -->
   <section id="view-catalog" class="panel">
     <div class="diff-grid">
       <div class="card">
@@ -1255,6 +1291,7 @@ let FILTERED_PRESETS = [];
 let CURRENT_ID = null;
 let CUR_STEP = 0;
 let STEP_TIMER = null;
+let ACTIVE_SCENE = null;
 
 function toggleProjector() {
   document.body.classList.toggle('projector-mode');
@@ -1277,180 +1314,316 @@ function highlightSql(sql) {
   s = s.replace(/'([^']*)'/g, `<span class="str">'$1'</span>`);
   s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, `<span class="num-lit">$1</span>`);
   const kws = ['SELECT','FROM','WHERE','CROSS JOIN','INNER JOIN','LEFT JOIN','JOIN','ON','AND','OR','NOT','IN','EXISTS','GROUP BY','HAVING','ORDER BY','LIMIT','DESC','ASC','AS','COUNT','SUM','IS NOT NULL','IS NULL'];
-  for (const kw of kws) {
-    s = s.replace(new RegExp(`\\b(${kw})\\b`, 'g'), `<span class="kw">$1</span>`);
-  }
+  for (const kw of kws) s = s.replace(new RegExp(`\\b(${kw})\\b`, 'g'), `<span class="kw">$1</span>`);
   return s;
 }
 
-/* ---------- REAL SVG STEP-BY-STEP VISUAL DIAGRAMS ---------- */
-function svgBox(x, y, w, h, title, sub, fill='#EFF6FF', stroke='#2563EB', textCol='#0F172A') {
-  return `
-    <g>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-      <text x="${x + w/2}" y="${y + (sub ? h*0.42 : h*0.56)}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="13" fill="${textCol}">${escapeHtml(title)}</text>
-      ${sub ? `<text x="${x + w/2}" y="${y + h*0.74}" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#475569">${escapeHtml(sub)}</text>` : ''}
-    </g>
-  `;
-}
+/* ---------- DOM-PRESERVING ANIMATED SVG ENGINE ---------- */
+const SVG_DEFS = `<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+  </marker>
+  <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+  </marker>
+</defs>`;
 
-function svgArrow(x1, y1, x2, y2, label='', col='#64748B') {
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  return `
-    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2" marker-end="url(#arr)"/>
-    ${label ? `<rect x="${mx-34}" y="${my-10}" width="68" height="18" rx="4" fill="#fff" stroke="${col}" stroke-width="1"/>
-               <text x="${mx}" y="${my+3}" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="${col}">${escapeHtml(label)}</text>` : ''}
-  `;
-}
-
-function getScenarioDiagram(id, step) {
-  const defs = `<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker></defs>`;
-  // 1. Heuristic Tree (Aquarius)
+function mountScene(id) {
+  const wrap = document.getElementById('svg-canvas');
   if (id === 'heuristic_aquarius') {
-    if (step === 0) return `<svg viewBox="0 0 680 260">${defs}
-      ${svgBox(250, 12, 180, 42, 'π Lname', 'Root Projection', '#FEE2E2', '#DC2626', '#991B1B')}
-      ${svgArrow(340, 72, 340, 56)}
-      ${svgBox(180, 74, 320, 44, 'σ (Pname=Aquarius ∧ Bdate>1957 ∧ Joins)', 'Filter late at top!', '#FEF3C7', '#D97706', '#92400E')}
-      ${svgArrow(340, 136, 340, 120)}
-      ${svgBox(275, 138, 130, 38, '× (Cross)', '200k × 2k', '#FEE2E2', '#DC2626')}
-      ${svgArrow(200, 198, 285, 176)} ${svgArrow(480, 198, 395, 176)}
-      ${svgBox(90, 200, 220, 46, 'E (100k) × W (200k)', 'Cartesian Explosion', '#F8FAFC', '#94A3B8')}
-      ${svgBox(410, 200, 160, 46, 'PROJECT', '2,000 rows', '#F8FAFC', '#94A3B8')}
+    ACTIVE_SCENE = 'tree';
+    wrap.innerHTML = `<svg id="scene-svg" viewBox="0 0 680 270">${SVG_DEFS}
+      <!-- Dynamic Edges -->
+      <line id="e-root-top" x1="340" y1="54" x2="340" y2="76" stroke="#475569" stroke-width="2.2"/>
+      <line id="e-top-l" x1="340" y1="116" x2="210" y2="145" stroke="#475569" stroke-width="2.2"/>
+      <line id="e-top-r" x1="340" y1="116" x2="500" y2="145" stroke="#475569" stroke-width="2.2"/>
+      <line id="e-mid-l" x1="210" y1="185" x2="115" y2="215" stroke="#475569" stroke-width="2.2"/>
+      <line id="e-mid-r" x1="210" y1="185" x2="305" y2="215" stroke="#475569" stroke-width="2.2"/>
+      <!-- Animated data pulse dot -->
+      <circle r="4.5" fill="#2563EB"><animateMotion dur="1.6s" repeatCount="indefinite" path="M 115 215 L 210 165 L 340 96 L 340 34"/></circle>
+
+      <!-- Root -->
+      <g id="n-root" class="anim-node" transform="translate(260,12)">
+        <rect class="anim-rect" width="160" height="42" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="80" y="20" text-anchor="middle" font-weight="800" font-size="13" fill="#0F172A">π Lname</text>
+        <text id="t-root-sub" x="80" y="34" text-anchor="middle" font-size="10.5" fill="#475569">Root Output</text>
+      </g>
+
+      <!-- Top Operator -->
+      <g id="n-top" class="anim-node" transform="translate(220,74)">
+        <rect id="r-top" class="anim-rect" width="240" height="42" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+        <text id="t-top-main" x="120" y="20" text-anchor="middle" font-weight="700" font-size="12.5" fill="#0F172A">σ (All Filters) + ×</text>
+        <text id="t-top-sub" x="120" y="35" text-anchor="middle" font-size="10.5" fill="#991B1B">Late Selection!</text>
+      </g>
+
+      <!-- Mid Operator -->
+      <g id="n-mid" class="anim-node" transform="translate(120,142)">
+        <rect id="r-mid" class="anim-rect" width="180" height="42" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+        <text id="t-mid-main" x="90" y="20" text-anchor="middle" font-weight="700" font-size="12.5" fill="#0F172A">× (Cross Product)</text>
+        <text id="t-mid-sub" x="90" y="35" text-anchor="middle" font-size="10.5" fill="#991B1B">Huge intermediate!</text>
+      </g>
+
+      <!-- Leaf EMPLOYEE (Moves!) -->
+      <g id="n-emp" class="anim-node" transform="translate(30,212)">
+        <rect id="r-emp" class="anim-rect" width="165" height="46" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+        <text x="82" y="20" text-anchor="middle" font-weight="700" font-size="12.5" fill="#0F172A">EMPLOYEE</text>
+        <text id="t-emp-sub" x="82" y="36" text-anchor="middle" font-size="10.5" fill="#475569">100,000 rows</text>
+      </g>
+
+      <!-- Leaf WORKS_ON -->
+      <g id="n-wo" class="anim-node" transform="translate(225,212)">
+        <rect id="r-wo" class="anim-rect" width="155" height="46" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+        <text x="77" y="20" text-anchor="middle" font-weight="700" font-size="12.5" fill="#0F172A">WORKS_ON</text>
+        <text id="t-wo-sub" x="77" y="36" text-anchor="middle" font-size="10.5" fill="#475569">200,000 rows</text>
+      </g>
+
+      <!-- Leaf PROJECT (Moves from Right to Left!) -->
+      <g id="n-proj" class="anim-node" transform="translate(420,142)">
+        <rect id="r-proj" class="anim-rect" width="175" height="46" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+        <text x="87" y="20" text-anchor="middle" font-weight="700" font-size="12.5" fill="#0F172A">PROJECT</text>
+        <text id="t-proj-sub" x="87" y="36" text-anchor="middle" font-size="10.5" fill="#475569">2,000 rows</text>
+      </g>
+
+      <!-- Moving Filter Badge: Pname='Aquarius' -->
+      <g id="n-badge-p" class="anim-node" transform="translate(255,50)" opacity="0">
+        <rect width="145" height="24" rx="12" fill="#059669"/>
+        <text x="72" y="16" text-anchor="middle" font-weight="700" font-size="10.5" fill="#fff">σ Pname='Aquarius'</text>
+      </g>
     </svg>`;
-    if (step === 1) return `<svg viewBox="0 0 680 260">${defs}
-      ${svgBox(265, 12, 150, 40, 'π Lname', 'Root', '#EFF6FF', '#2563EB')}
-      ${svgArrow(340, 70, 340, 54)}
-      ${svgBox(245, 72, 190, 40, '⋈ Join Conditions', 'Pno=Pnum & Essn=Ssn', '#EFF6FF', '#2563EB')}
-      ${svgArrow(160, 136, 260, 114)} ${svgArrow(520, 136, 420, 114)}
-      ${svgBox(60, 138, 200, 44, 'σ Bdate > 1957-12-31', 'Pushed to EMPLOYEE', '#ECFDF5', '#059669', '#065F46')}
-      ${svgBox(420, 138, 200, 44, "σ Pname = 'Aquarius'", 'Pushed to PROJECT', '#ECFDF5', '#059669', '#065F46')}
-      ${svgArrow(160, 200, 160, 184)} ${svgArrow(520, 200, 520, 184)}
-      ${svgBox(75, 202, 170, 44, 'E × W', 'Still E first (bad)', '#FEF3C7', '#D97706')}
-      ${svgBox(440, 202, 160, 44, 'PROJECT', '2,000 → 1 row!', '#ECFDF5', '#059669')}
+  } else if (id === 'op2_low_selectivity' || id === 'op3_high_selectivity') {
+    ACTIVE_SCENE = 'blocks';
+    let blocksHtml = '';
+    for (let i = 0; i < 24; i++) {
+      const col = i % 6, row = Math.floor(i / 6);
+      blocksHtml += `<rect id="blk-${i}" class="anim-rect" x="${370 + col*46}" y="${58 + row*44}" width="38" height="34" rx="6" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>`;
+    }
+    wrap.innerHTML = `<svg id="scene-svg" viewBox="0 0 680 265">${SVG_DEFS}
+      <g transform="translate(25,25)">
+        <rect width="265" height="210" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="2"/>
+        <text x="132" y="26" text-anchor="middle" font-weight="800" font-size="13" fill="#1E3A5F">B+-Tree Index (idx_emp_dno)</text>
+        <rect x="85" y="45" width="95" height="30" rx="6" fill="#fff" stroke="#2563EB" stroke-width="1.5"/>
+        <text x="132" y="64" text-anchor="middle" font-size="11" font-weight="700">Root (x=2)</text>
+        <line x1="132" y1="75" x2="75" y2="105" stroke="#2563EB" stroke-width="1.5"/>
+        <line x1="132" y1="75" x2="190" y2="105" stroke="#2563EB" stroke-width="1.5"/>
+        <rect x="30" y="105" width="90" height="28" rx="6" fill="#fff" stroke="#2563EB" stroke-width="1.5"/>
+        <rect x="145" y="105" width="90" height="28" rx="6" fill="#fff" stroke="#2563EB" stroke-width="1.5"/>
+        <text x="75" y="123" text-anchor="middle" font-size="10.5">Leaf RIDs</text>
+        <text x="190" y="123" text-anchor="middle" font-size="10.5">Leaf RIDs</text>
+        <text id="blk-status" x="132" y="175" text-anchor="middle" font-weight="700" font-size="12" fill="#1E3A5F">Ready...</text>
+      </g>
+      <text x="505" y="42" text-anchor="middle" font-weight="800" font-size="13" fill="#1E3A5F">Disk Blocks (EMPLOYEE b=2,000)</text>
+      ${blocksHtml}
+      <line id="idx-ray" x1="290" y1="145" x2="370" y2="145" stroke="#2563EB" stroke-width="3" class="flow-dash" marker-end="url(#arr)"/>
     </svg>`;
-    if (step === 2) return `<svg viewBox="0 0 680 260">${defs}
-      ${svgBox(265, 12, 150, 40, 'π Lname', 'Step 3: Reorder Leaves', '#EFF6FF', '#2563EB')}
-      ${svgArrow(340, 72, 340, 54)}
-      ${svgBox(245, 74, 190, 42, '⋈ Essn = Ssn', '~160 rows', '#EFF6FF', '#2563EB')}
-      ${svgArrow(190, 138, 270, 118, '160 rows', '#059669')} ${svgArrow(490, 138, 410, 118)}
-      ${svgBox(95, 140, 190, 42, '⋈ Pnumber = Pno', 'Drives from P!', '#ECFDF5', '#059669')}
-      ${svgBox(420, 140, 180, 42, 'σ Bdate>57 (EMP)', 'Index / Key Lookup', '#F8FAFC', '#64748B')}
-      ${svgArrow(95, 202, 140, 184, '1 row', '#059669')} ${svgArrow(285, 202, 235, 184)}
-      ${svgBox(20, 204, 170, 44, "σ Pname='Aquarius'", 'PROJECT (1 row)', '#ECFDF5', '#059669', '#065F46')}
-      ${svgBox(210, 204, 160, 44, 'WORKS_ON', 'idx_wo_pno', '#F8FAFC', '#64748B')}
-    </svg>`;
-    return `<svg viewBox="0 0 680 260">${defs}
-      ${svgBox(245, 10, 190, 40, 'π Lname (Final)', '160 rows | 0.33 ms', '#ECFDF5', '#059669', '#065F46')}
-      ${svgArrow(340, 68, 340, 52)}
-      ${svgBox(230, 70, 220, 42, '⋈ Essn = Ssn (Index)', 'Join only 160 tuples', '#ECFDF5', '#059669')}
-      ${svgArrow(190, 134, 270, 114, 'π Essn', '#2563EB')} ${svgArrow(490, 134, 410, 114, 'π Ssn,Lname', '#2563EB')}
-      ${svgBox(95, 136, 190, 42, '⋈ Pnumber = Pno', 'Pushed π cuts columns', '#ECFDF5', '#059669')}
-      ${svgBox(415, 136, 185, 42, 'σ Bdate>57 (EMP)', 'PK Seek Ssn=?', '#ECFDF5', '#059669')}
-      ${svgArrow(95, 198, 140, 180, 'π Pnumber', '#2563EB')} ${svgArrow(285, 198, 235, 180, 'π Essn,Pno', '#2563EB')}
-      ${svgBox(20, 200, 170, 46, "σ Pname='Aquarius'", '1 tuple (Covering Idx)', '#ECFDF5', '#059669')}
-      ${svgBox(210, 200, 160, 46, 'WORKS_ON', 'idx_wo_pno', '#ECFDF5', '#059669')}
+  } else {
+    ACTIVE_SCENE = 'pipeline';
+    const items = getPipelineData(id);
+    let nodes = '', paths = '';
+    items.forEach((it, i) => {
+      const x = 18 + i * 168;
+      nodes += `
+        <g id="pipe-${i}" class="anim-node" transform="translate(${x},65)">
+          <rect id="prect-${i}" class="anim-rect" width="144" height="104" rx="12" fill="${it[2]}" stroke="${it[3]}" stroke-width="2"/>
+          <text x="72" y="42" text-anchor="middle" font-weight="800" font-size="12.5" fill="#0F172A">${escapeHtml(it[0])}</text>
+          <text x="72" y="66" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#334155">${escapeHtml(it[1])}</text>
+          <text id="pbadge-${i}" x="72" y="90" text-anchor="middle" font-weight="700" font-size="10" fill="${it[3]}">STAGE ${i+1}</text>
+        </g>`;
+      if (i < 3) {
+        paths += `<line x1="${x+144}" y1="117" x2="${x+166}" y2="117" stroke="#64748B" stroke-width="2.5" class="flow-dash" marker-end="url(#arr)"/>`;
+      }
+    });
+    wrap.innerHTML = `<svg id="scene-svg" viewBox="0 0 680 235">${SVG_DEFS}
+      ${paths}
+      <circle id="pipe-dot" r="5.5" fill="#2563EB">
+        <animateMotion dur="2.2s" repeatCount="indefinite" path="M 90 117 L 594 117"/>
+      </circle>
+      ${nodes}
     </svg>`;
   }
+}
 
-  // 2. Semi-Join Trap / Unnesting
-  if (id === 'semijoin_trap' || id === 'subquery_unnesting') {
-    const isTrap = (id === 'semijoin_trap');
-    if (step <= 1) return `<svg viewBox="0 0 680 250">${defs}
-      ${svgBox(40, 80, 170, 70, isTrap ? 'DEPARTMENT' : 'EMPLOYEE (100k)', isTrap ? 'Dept #5 (1 row)' : 'Scan each row E', '#FEE2E2', '#DC2626', '#991B1B')}
-      ${svgArrow(215, 115, 345, 115, isTrap ? '1-to-N Join' : 'Loop 100k×', '#DC2626')}
-      ${svgBox(350, 40, 280, 155, isTrap ? 'EMPLOYEE (Salary > 200k)' : 'Correlated Subquery (DEPT)', isTrap ? 'Matches 12 employees → 12 duplicate rows!' : 'Re-run scalar query for every E row', '#FEF3C7', '#D97706', '#92400E')}
-    </svg>`;
-    return `<svg viewBox="0 0 680 250">${defs}
-      ${svgBox(40, 80, 190, 70, isTrap ? 'DEPARTMENT (125)' : 'DEPT (idx_dept_zip)', isTrap ? 'Outer Filter Set' : '1 row (Zip=30332)', '#ECFDF5', '#059669', '#065F46')}
-      ${svgArrow(235, 115, 365, 115, isTrap ? 'Semi-Join (S=)' : 'Index Join', '#059669')}
-      ${svgBox(370, 70, 260, 90, isTrap ? 'EXISTS / IN Match' : 'EMPLOYEE (idx_emp_dno)', isTrap ? 'Stops at 1st match → Accurate count!' : 'Fetches exact matching employees', '#ECFDF5', '#059669', '#065F46')}
-    </svg>`;
-  }
-
-  // 3. OP2 & OP3 (B+-Tree vs Table Scan on Disk Blocks)
-  if (id === 'op2_low_selectivity' || id === 'op3_high_selectivity') {
-    const isOp2 = (id === 'op2_low_selectivity');
-    const goodIsScan = isOp2;
-    if (step <= 1) return `<svg viewBox="0 0 680 250">${defs}
-      ${svgBox(240, 15, 200, 42, 'B+-Tree Root (idx_emp_dno)', 'x = 2 levels', '#EFF6FF', '#2563EB')}
-      ${svgArrow(340, 58, 170, 105)} ${svgArrow(340, 58, 510, 105)}
-      ${svgBox(60, 108, 220, 42, 'Leaf Pointers (RIDs)', isOp2 ? '>90,000 matching rows!' : '~800 matching rows (0.8%)', isOp2 ? '#FEE2E2' : '#ECFDF5', isOp2 ? '#DC2626' : '#059669')}
-      ${svgBox(400, 108, 220, 42, 'Disk Blocks (b = 2,000)', isOp2 ? 'Random I/O: CS6b = 5,004 > 2,000' : 'Index Seek: CS6a = 82 << 2,000', isOp2 ? '#FEE2E2' : '#ECFDF5', isOp2 ? '#DC2626' : '#059669')}
-      ${svgArrow(282, 130, 396, 130, isOp2 ? 'Thrashing!' : 'Fast Seek', isOp2 ? '#DC2626' : '#059669')}
-      ${svgBox(110, 180, 460, 50, isOp2 ? 'Warning: Index Range Scan is SLOWER than Full Table Scan!' : 'Success: High Selectivity makes B+-Tree Seek 24x cheaper!', isOp2 ? '#FEF2F2' : '#ECFDF5', isOp2 ? '#DC2626' : '#059669')}
-    </svg>`;
-    return `<svg viewBox="0 0 680 250">${defs}
-      ${svgBox(40, 45, 260, 140, 'S1a: Sequential Table Scan', goodIsScan ? 'CHOSEN: 2,000 sequential blocks' : 'REJECTED: Reads all 100k rows', goodIsScan ? '#ECFDF5' : '#FEE2E2', goodIsScan ? '#059669' : '#DC2626')}
-      ${svgBox(380, 45, 260, 140, 'S6: Secondary B+-Tree Index', !goodIsScan ? 'CHOSEN: ~82 block accesses' : 'REJECTED: 5,004 random block I/Os', !goodIsScan ? '#ECFDF5' : '#FEE2E2', !goodIsScan ? '#059669' : '#DC2626')}
-      ${svgArrow(305, 115, 375, 115, 'CBO Picks', '#2563EB')}
-    </svg>`;
-  }
-
-  // 4. Generic 4-Stage Pipeline SVG for remaining presets (View Merging, MV, Q2, Star Join, Top-k, Semantic)
-  const flowMap = {
+function getPipelineData(id) {
+  const map = {
+    subquery_unnesting: [
+      ['100k EMPLOYEE', 'Correlated Loop', '#FEE2E2', '#DC2626'],
+      ['Decorrelation', 'Remove EXISTS', '#FEF3C7', '#D97706'],
+      ['idx_dept_zip', '1 Dept (30332)', '#EFF6FF', '#2563EB'],
+      ['idx_emp_dno', 'Fast Index Join', '#ECFDF5', '#059669']
+    ],
+    semijoin_trap: [
+      ['DEPARTMENT', '125 Depts', '#EFF6FF', '#2563EB'],
+      ['Inner Join Trap', 'Duplicate Rows!', '#FEE2E2', '#DC2626'],
+      ['Semi-Join (S=)', 'EXISTS / IN', '#FEF3C7', '#D97706'],
+      ['Exact Count', 'Stop at 1st match', '#ECFDF5', '#059669']
+    ],
     view_merging: [
-      ['SALES / WORKS_ON (200k)', 'Full Scan', '#FEE2E2', '#DC2626'],
-      ['GROUP BY First', 'Huge temp table', '#FEF3C7', '#D97706'],
-      ['View Merging (QG → QT)', 'Push Pname=Aquarius', '#EFF6FF', '#2563EB'],
-      ['Filter → Late GROUP BY', 'Tiny subset!', '#ECFDF5', '#059669']
+      ['200k WORKS_ON', 'Full Scan', '#FEE2E2', '#DC2626'],
+      ['View GROUP BY', 'Early Aggregate', '#FEF3C7', '#D97706'],
+      ['View Merging', 'Push Aquarius', '#EFF6FF', '#2563EB'],
+      ['Late GROUP BY', 'Tiny subset!', '#ECFDF5', '#059669']
     ],
     materialized_view: [
-      ['100k EMPLOYEE', 'Live JOIN + GROUP BY', '#FEE2E2', '#DC2626'],
-      ['MV_DEPT_SUMMARY', '125 precomputed rows', '#EFF6FF', '#2563EB'],
-      ['3 Triggers (I/U/D)', 'Incremental sync', '#FEF3C7', '#D97706'],
-      ['Direct MV Read', '< 1 ms response', '#ECFDF5', '#059669']
+      ['100k EMPLOYEE', 'Live GROUP BY', '#FEE2E2', '#DC2626'],
+      ['MV_DEPT_SUMMARY', '125 Cached Rows', '#EFF6FF', '#2563EB'],
+      ['3 Triggers (I/U/D)', 'Incremental Sync', '#FEF3C7', '#D97706'],
+      ['Instant Read', '< 1 ms latency', '#ECFDF5', '#059669']
     ],
     cost_join_q2: [
-      ['PROJECT (2,000)', "Plocation='Stafford' (10)", '#ECFDF5', '#059669'],
-      ['JOIN DEPARTMENT (50)', '6 block reads', '#EFF6FF', '#2563EB'],
-      ['JOIN EMPLOYEE (10k)', 'EMP_SSN idx (32 blocks)', '#EFF6FF', '#2563EB'],
-      ['Total Optimal Cost', '50 block accesses', '#ECFDF5', '#059669']
+      ['EMP First (100k)', 'Slow Join Order', '#FEE2E2', '#DC2626'],
+      ['Catalog Stats', 'Check Sizes & Idx', '#FEF3C7', '#D97706'],
+      ['PROJECT Stafford', 'Filter 2,000→10', '#EFF6FF', '#2563EB'],
+      ['DEPT → EMP_SSN', '50 Block Accesses', '#ECFDF5', '#059669']
     ],
     star_join: [
-      ['DIM: PROJECT & EMP', 'Filter small dims first', '#EFF6FF', '#2563EB'],
-      ['Key Intersection', 'Narrow valid key set', '#FEF3C7', '#D97706'],
-      ['Probe FACT Index', 'idx_wo_pno / Essn', '#EFF6FF', '#2563EB'],
-      ['Aggregate Result', 'Avoids 200k Fact scan', '#ECFDF5', '#059669']
+      ['200k FACT Table', 'Avoid Full Scan', '#FEE2E2', '#DC2626'],
+      ['Filter Small Dims', 'PROJECT & EMP', '#EFF6FF', '#2563EB'],
+      ['Key Intersection', 'Narrow RIDs', '#FEF3C7', '#D97706'],
+      ['Probe FACT Idx', 'idx_wo_pno', '#ECFDF5', '#059669']
     ],
     topk_limit: [
-      ['100k EMPLOYEE', 'Full Scan + Sort', '#FEE2E2', '#DC2626'],
-      ['idx_emp_salary DESC', 'Pre-sorted B+-Tree', '#EFF6FF', '#2563EB'],
-      ['Stream Top Tuples', 'Zero TEMP B-TREE', '#FEF3C7', '#D97706'],
-      ['Stop at LIMIT 10', 'Instant Top-K', '#ECFDF5', '#059669']
+      ['100k EMPLOYEE', 'Full Table Scan', '#FEE2E2', '#DC2626'],
+      ['TEMP B-TREE Sort', 'Sorts all 100k!', '#FEF3C7', '#D97706'],
+      ['idx_emp_salary', 'Pre-sorted DESC', '#EFF6FF', '#2563EB'],
+      ['LIMIT 10 Stop', 'Zero Sort Cost', '#ECFDF5', '#059669']
     ],
     semantic_opt: [
-      ['EMP ⋈ DEPT', 'Redundant join', '#FEE2E2', '#DC2626'],
-      ['Inspect FK & NOT NULL', 'Dno → Dnumber valid', '#EFF6FF', '#2563EB'],
+      ['EMP ⋈ DEPT', 'Redundant Join', '#FEE2E2', '#DC2626'],
+      ['Check FK Constraint', 'Dno → Dnumber', '#EFF6FF', '#2563EB'],
       ['Join Elimination', 'Drop DEPARTMENT', '#FEF3C7', '#D97706'],
-      ['Single Table Scan', 'Check Dno IS NOT NULL', '#ECFDF5', '#059669']
+      ['Single Table Scan', 'Check Dno NOT NULL', '#ECFDF5', '#059669']
     ]
   };
-  const items = flowMap[id] || flowMap.cost_join_q2;
-  let svg = `<svg viewBox="0 0 680 220">${defs}`;
-  items.forEach((it, idx) => {
-    const x = 18 + idx * 168;
-    const isCur = (idx === step);
-    const strokeW = isCur ? 3.5 : 1.5;
-    svg += `
-      <rect x="${x}" y="60" width="144" height="95" rx="10" fill="${it[2]}" stroke="${it[3]}" stroke-width="${strokeW}" ${isCur ? 'filter="drop-shadow(0 4px 6px rgba(0,0,0,0.14))"' : ''}/>
-      <text x="${x+72}" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="12" fill="#0F172A">${escapeHtml(it[0])}</text>
-      <text x="${x+72}" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#334155">${escapeHtml(it[1])}</text>
-    `;
-    if (idx < 3) svg += svgArrow(x + 144, 108, x + 166, 108);
-  });
-  svg += `</svg>`;
-  return svg;
+  return map[id] || map.cost_join_q2;
+}
+
+function updateSceneForStep(step) {
+  // Update Cost Progress Bar
+  const costBar = document.getElementById('cost-bar-fill');
+  const costLbl = document.getElementById('cost-pct-label');
+  const pcts = [100, 48, 12, 2];
+  const cols = ['#DC2626', '#D97706', '#2563EB', '#059669'];
+  const lbls = ['100% (Rất chậm)', '48% (Đang giảm)', '12% (Tối ưu)', '1–2% (Nhanh nhất!)'];
+  costBar.style.width = pcts[step] + '%';
+  costBar.style.backgroundColor = cols[step];
+  costLbl.textContent = lbls[step];
+  costLbl.style.color = cols[step];
+
+  if (ACTIVE_SCENE === 'tree') {
+    const nEmp = document.getElementById('n-emp');
+    const nProj = document.getElementById('n-proj');
+    const nWo = document.getElementById('n-wo');
+    const bP = document.getElementById('n-badge-p');
+    const rTop = document.getElementById('r-top');
+    const rMid = document.getElementById('r-mid');
+    const tTopM = document.getElementById('t-top-main');
+    const tTopS = document.getElementById('t-top-sub');
+    const tMidM = document.getElementById('t-mid-main');
+    const tMidS = document.getElementById('t-mid-sub');
+
+    if (step === 0) {
+      // Canonical: E & W on left, P on right
+      nEmp.setAttribute('transform', 'translate(30,212)');
+      nWo.setAttribute('transform', 'translate(225,212)');
+      nProj.setAttribute('transform', 'translate(420,142)');
+      bP.setAttribute('transform', 'translate(265,45)'); bP.setAttribute('opacity', '0');
+      rTop.setAttribute('fill', '#FEE2E2'); rTop.setAttribute('stroke', '#DC2626');
+      rMid.setAttribute('fill', '#FEE2E2'); rMid.setAttribute('stroke', '#DC2626');
+      tTopM.textContent = 'σ (All Filters) + ×'; tTopS.textContent = 'Late Selection!';
+      tMidM.textContent = '× (Cross Product)'; tMidS.textContent = '100k × 200k rows!';
+    } else if (step === 1) {
+      // Step 2: Push sigma down onto PROJECT
+      nEmp.setAttribute('transform', 'translate(30,212)');
+      nWo.setAttribute('transform', 'translate(225,212)');
+      nProj.setAttribute('transform', 'translate(420,142)');
+      bP.setAttribute('transform', 'translate(435,112)'); bP.setAttribute('opacity', '1');
+      rTop.setAttribute('fill', '#FEF3C7'); rTop.setAttribute('stroke', '#D97706');
+      tTopM.textContent = '× + Join Conditions'; tTopS.textContent = 'σ pushed down to leaves';
+    } else if (step === 2) {
+      // Step 3: PROJECT & EMPLOYEE swap positions visually!
+      nProj.setAttribute('transform', 'translate(30,212)');
+      bP.setAttribute('transform', 'translate(45,182)'); bP.setAttribute('opacity', '1');
+      nWo.setAttribute('transform', 'translate(225,212)');
+      nEmp.setAttribute('transform', 'translate(420,142)');
+      rMid.setAttribute('fill', '#EFF6FF'); rMid.setAttribute('stroke', '#2563EB');
+      tMidM.textContent = 'Drive from PROJECT (1 row)'; tMidS.textContent = 'Swapped leaves!';
+    } else {
+      // Step 4: Equijoins & Push Projections (All Green!)
+      nProj.setAttribute('transform', 'translate(30,212)');
+      bP.setAttribute('transform', 'translate(45,182)'); bP.setAttribute('opacity', '1');
+      nWo.setAttribute('transform', 'translate(225,212)');
+      nEmp.setAttribute('transform', 'translate(420,142)');
+      rTop.setAttribute('fill', '#ECFDF5'); rTop.setAttribute('stroke', '#059669');
+      rMid.setAttribute('fill', '#ECFDF5'); rMid.setAttribute('stroke', '#059669');
+      tTopM.textContent = '⋈ Essn = Ssn (Index)'; tTopS.textContent = 'π pushed • ~160 rows';
+      tMidM.textContent = '⋈ Pnumber = Pno'; tMidS.textContent = 'Uses idx_wo_pno!';
+    }
+  } else if (ACTIVE_SCENE === 'blocks') {
+    const isOp2 = (CURRENT_ID === 'op2_low_selectivity');
+    const stText = document.getElementById('blk-status');
+    const ray = document.getElementById('idx-ray');
+    for (let i = 0; i < 24; i++) {
+      const b = document.getElementById(`blk-${i}`);
+      if (step <= 1) {
+        if (isOp2) {
+          // OP2: random scattered red blocks (almost all!)
+          const hit = (i % 5 !== 4);
+          b.setAttribute('fill', hit ? '#FEE2E2' : '#F1F5F9');
+          b.setAttribute('stroke', hit ? '#DC2626' : '#94A3B8');
+        } else {
+          // OP3: scanning all blocks in red
+          b.setAttribute('fill', '#FEE2E2'); b.setAttribute('stroke', '#DC2626');
+        }
+      } else {
+        if (isOp2) {
+          // OP2 chooses sequential scan (green wave across blocks)
+          b.setAttribute('fill', '#ECFDF5'); b.setAttribute('stroke', '#059669');
+        } else {
+          // OP3 chooses Index Seek (only 2 green blocks!)
+          const hit = (i === 7 || i === 14);
+          b.setAttribute('fill', hit ? '#10B981' : '#F1F5F9');
+          b.setAttribute('stroke', hit ? '#059669' : '#CBD5E1');
+        }
+      }
+    }
+    if (step <= 1) {
+      stText.textContent = isOp2 ? 'S6b Range: 5,004 random I/Os!' : 'S1a Scan: Reads 2,000 blocks!';
+      stText.setAttribute('fill', '#DC2626');
+      ray.setAttribute('stroke', '#DC2626');
+    } else {
+      stText.textContent = isOp2 ? 'Chosen: S1a Scan (2,000 seq)' : 'Chosen: S6a Index Seek (82 I/O)';
+      stText.setAttribute('fill', '#059669');
+      ray.setAttribute('stroke', '#059669');
+    }
+  } else if (ACTIVE_SCENE === 'pipeline') {
+    for (let i = 0; i < 4; i++) {
+      const g = document.getElementById(`pipe-${i}`);
+      const r = document.getElementById(`prect-${i}`);
+      if (!g || !r) continue;
+      if (i === step) {
+        g.setAttribute('transform', `translate(${18 + i*168}, 48) scale(1.04)`);
+        r.setAttribute('stroke-width', '3.5');
+        g.classList.add('active-glow');
+      } else {
+        g.setAttribute('transform', `translate(${18 + i*168}, 65) scale(1.0)`);
+        r.setAttribute('stroke-width', '1.8');
+        g.classList.remove('active-glow');
+      }
+    }
+  }
 }
 
 const STEP_DETAILS = {
   heuristic_aquarius: [
     {t: "1. Canonical Tree", d: "Tích Đề-các toàn bộ (E × W) × P rồi mới lọc ở đỉnh."},
-    {t: "2. Push SELECT (σ)", d: "Đẩy điều kiện Pname='Aquarius' và Bdate xuống sát lá."},
-    {t: "3. Reorder Leaves", d: "Đảo PROJECT (chỉ còn 1 dòng) lên dẫn động đầu tiên."},
+    {t: "2. Push SELECT (σ)", d: "Đẩy Pname='Aquarius' trượt xuống sát bảng PROJECT."},
+    {t: "3. Reorder Leaves", d: "PROJECT (chỉ còn 1 dòng) đổi chỗ sang trái làm bảng dẫn động."},
     {t: "4. Equijoin & Push π", d: "Gộp (× + σ) thành ⋈ và cắt bớt cột thừa trung gian."}
   ],
   subquery_unnesting: [
-    {t: "1. Correlated EXISTS", d: "Truy vấn con chạy lặp lại cho từng dòng trong 100k EMPLOYEE."},
+    {t: "1. Correlated EXISTS", d: "Quét 100k EMPLOYEE rồi lặp lại truy vấn con liên tục."},
     {t: "2. Decorrelation", d: "Khử khối lồng ghép vì D.Dnumber là khóa chính duy nhất."},
     {t: "3. Index Seek (DEPT)", d: "Dùng idx_dept_zip tìm đúng 1 phòng ban Zip='30332'."},
     {t: "4. Index Join (EMP)", d: "Nối thẳng sang idx_emp_dno lấy đúng nhân viên khớp."}
@@ -1476,8 +1649,7 @@ const STEP_DETAILS = {
 };
 
 function getStepsForPreset(id) {
-  if (STEP_DETAILS[id]) return STEP_DETAILS[id];
-  return [
+  return STEP_DETAILS[id] || [
     {t: "1. Initial Plan", d: "Kế hoạch ngây thơ chưa tối ưu tốn nhiều I/O / RAM."},
     {t: "2. Algebraic Rewrite", d: "Áp dụng biến đổi tương đương hoặc loại bỏ thừa."},
     {t: "3. Cost & Index", d: "Ước lượng chi phí qua System Catalog & chọn Index."},
@@ -1485,10 +1657,9 @@ function getStepsForPreset(id) {
   ];
 }
 
-function renderSteps() {
+function renderStepsList() {
   const steps = getStepsForPreset(CURRENT_ID);
-  const list = document.getElementById('step-list');
-  list.innerHTML = steps.map((st, idx) => {
+  document.getElementById('step-list').innerHTML = steps.map((st, idx) => {
     const cls = idx === 0 ? 'bad-step' : (idx === 3 ? 'good-step' : '');
     return `
       <div class="step-item ${cls} ${idx === CUR_STEP ? 'active' : ''}" onclick="setStep(${idx})">
@@ -1498,12 +1669,12 @@ function renderSteps() {
     `;
   }).join('');
   document.getElementById('svg-step-badge').textContent = `Step ${CUR_STEP + 1} / ${steps.length}`;
-  document.getElementById('svg-canvas').innerHTML = getScenarioDiagram(CURRENT_ID, CUR_STEP);
+  updateSceneForStep(CUR_STEP);
 }
 
 function setStep(idx) {
   CUR_STEP = (idx + 4) % 4;
-  renderSteps();
+  renderStepsList();
 }
 
 function stepMove(delta) {
@@ -1511,23 +1682,28 @@ function stepMove(delta) {
   setStep(CUR_STEP + delta);
 }
 
-function playSteps() {
+function playSteps(onComplete) {
   clearInterval(STEP_TIMER);
   setStep(0);
-  let count = 0;
+  let stepCount = 0;
+  document.getElementById('anim-status').textContent = 'Đang chạy bước 1 / 4...';
   STEP_TIMER = setInterval(() => {
-    count++;
-    setStep(CUR_STEP + 1);
-    if (count >= 3) clearInterval(STEP_TIMER);
-  }, 1100);
+    stepCount++;
+    setStep(stepCount);
+    document.getElementById('anim-status').textContent = `Đang chạy bước ${stepCount + 1} / 4...`;
+    if (stepCount >= 3) {
+      clearInterval(STEP_TIMER);
+      document.getElementById('anim-status').textContent = 'Hoàn tất mô phỏng & đo lường!';
+      if (onComplete) onComplete();
+    }
+  }, 950);
 }
 
 function renderPlanVisual(plan) {
   if (!plan || !plan.length) return '<div class="p-node"><span class="p-tag">EMPTY</span><span>Không có dòng kế hoạch.</span></div>';
   return plan.map(p => {
     const d = p.detail || '';
-    let cls = '';
-    let tag = 'OP';
+    let cls = '', tag = 'OP';
     if (d.includes('SCAN') && !d.includes('USING INDEX') && !d.includes('COVERING INDEX')) { cls = 'scan'; tag = 'SCAN'; }
     else if (d.includes('CORRELATED') || d.includes('TEMP B-TREE') || d.includes('MATERIALIZE')) { cls = 'temp'; tag = 'TEMP/SUB'; }
     else if (d.includes('COVERING INDEX') || d.includes('SEARCH') || d.includes('USING INDEX')) { cls = 'search'; tag = 'INDEX'; }
@@ -1547,31 +1723,25 @@ function renderTable(cols, rows, limit=10) {
 function filterGroup(prefix, btn) {
   document.querySelectorAll('#cat-filters .pill').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  if (prefix === 'all') {
-    FILTERED_PRESETS = PRESETS.slice();
-  } else if (prefix === '19.1') {
-    FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.1') || p.section.includes('19.2'));
-  } else if (prefix === '19.3') {
-    FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.3') || p.section.includes('19.4'));
-  } else if (prefix === '19.6') {
-    FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.6') || p.section.includes('19.7'));
-  } else {
-    FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.8') || p.section.includes('19.10'));
-  }
+  if (prefix === 'all') FILTERED_PRESETS = PRESETS.slice();
+  else if (prefix === '19.1') FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.1') || p.section.includes('19.2'));
+  else if (prefix === '19.3') FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.3') || p.section.includes('19.4'));
+  else if (prefix === '19.6') FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.6') || p.section.includes('19.7'));
+  else FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.8') || p.section.includes('19.10'));
   populateDropdown();
   if (FILTERED_PRESETS.length) selectPreset(FILTERED_PRESETS[0].id);
 }
 
 function populateDropdown() {
-  const sel = document.getElementById('scenario-select');
-  sel.innerHTML = FILTERED_PRESETS.map(p => `<option value="${p.id}">[${escapeHtml(p.section)}] ${escapeHtml(p.title)}</option>`).join('');
+  document.getElementById('scenario-select').innerHTML = FILTERED_PRESETS.map(
+    p => `<option value="${p.id}">[${escapeHtml(p.section)}] ${escapeHtml(p.title)}</option>`
+  ).join('');
 }
 
 function prevNextPreset(delta) {
   if (!FILTERED_PRESETS.length) return;
   const idx = FILTERED_PRESETS.findIndex(p => p.id === CURRENT_ID);
-  const nextIdx = (idx + delta + FILTERED_PRESETS.length) % FILTERED_PRESETS.length;
-  selectPreset(FILTERED_PRESETS[nextIdx].id);
+  selectPreset(FILTERED_PRESETS[(idx + delta + FILTERED_PRESETS.length) % FILTERED_PRESETS.length].id);
 }
 
 function selectPreset(id) {
@@ -1579,6 +1749,7 @@ function selectPreset(id) {
   clearInterval(STEP_TIMER);
   CUR_STEP = 0;
   document.getElementById('scenario-select').value = id;
+  document.getElementById('anim-status').textContent = 'Sẵn sàng — Nhấn Run & Animate Demo';
   const p = PRESETS.find(x => x.id === id);
   if (!p) return;
   document.getElementById('p-section').textContent = p.section;
@@ -1588,7 +1759,8 @@ function selectPreset(id) {
   document.getElementById('bad-sql').innerHTML = highlightSql(p.bad_sql);
   document.getElementById('good-sql').innerHTML = highlightSql(p.good_sql);
   document.getElementById('p-takeaway').innerHTML = `<strong>Ghi chú giáo trình:</strong> ${escapeHtml(p.takeaway)}`;
-  renderSteps();
+  mountScene(id);
+  renderStepsList();
 
   document.getElementById('m-bad').textContent = '--';
   document.getElementById('m-good').textContent = '--';
@@ -1597,20 +1769,26 @@ function selectPreset(id) {
   document.getElementById('m-rows-box').classList.remove('warn');
   document.getElementById('bad-time').textContent = '';
   document.getElementById('good-time').textContent = '';
-  document.getElementById('bad-plan').innerHTML = '<div class="p-node"><span class="p-tag">WAIT</span><span>Bấm "Run Live Benchmark" để chạy thật.</span></div>';
-  document.getElementById('good-plan').innerHTML = '<div class="p-node"><span class="p-tag">WAIT</span><span>Bấm "Run Live Benchmark" để chạy thật.</span></div>';
+  document.getElementById('bad-plan').innerHTML = '<div class="p-node"><span class="p-tag">WAIT</span><span>Nhấn "Run &amp; Animate Demo" ở trên để chạy thật.</span></div>';
+  document.getElementById('good-plan').innerHTML = '<div class="p-node"><span class="p-tag">WAIT</span><span>Nhấn "Run &amp; Animate Demo" ở trên để chạy thật.</span></div>';
   document.getElementById('sample-table-wrap').textContent = 'Chưa chạy benchmark.';
 }
 
-async function runCurrentPreset() {
+/* Synchronized 1-Click Run Benchmark + Auto-Step SVG Animation */
+async function runAndAnimatePreset() {
   if (!CURRENT_ID) return;
   const btn = document.getElementById('run-preset-btn');
   btn.disabled = true;
-  btn.textContent = 'Running...';
+  btn.textContent = 'Running & Animating...';
+
+  // Start visual animation (Step 1 -> 2 -> 3 -> 4) in parallel with real DB benchmark
+  const animPromise = new Promise(resolve => playSteps(resolve));
+  const fetchPromise = fetch(`/api/run-preset?id=${encodeURIComponent(CURRENT_ID)}`).then(r => r.json().then(d => ({ok: r.ok, data: d})));
+
   try {
-    const resp = await fetch(`/api/run-preset?id=${encodeURIComponent(CURRENT_ID)}`);
-    const data = await resp.json();
-    if (!resp.ok) { alert(data.error || 'Error'); return; }
+    const [_, res] = await Promise.all([animPromise, fetchPromise]);
+    if (!res.ok) { alert(res.data.error || 'Error'); return; }
+    const data = res.data;
     const bMs = data.bad.elapsed_ms;
     const gMs = data.good.elapsed_ms;
     const pctSaved = bMs > 0 ? ((bMs - gMs) / bMs * 100).toFixed(1) : '0.0';
@@ -1634,10 +1812,10 @@ async function runCurrentPreset() {
     document.getElementById('bad-plan').innerHTML = renderPlanVisual(data.bad.plan);
     document.getElementById('good-plan').innerHTML = renderPlanVisual(data.good.plan);
     document.getElementById('sample-table-wrap').innerHTML = renderTable(data.good.columns, data.good.rows, 10);
-    setStep(3);
+    document.getElementById('anim-status').textContent = `Hoàn tất! Tối ưu nhanh hơn ${data.speedup}x`;
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '&#9654; Run Live Benchmark';
+    btn.innerHTML = '&#9654; Run &amp; Animate Demo';
   }
 }
 
