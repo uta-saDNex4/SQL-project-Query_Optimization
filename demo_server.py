@@ -634,32 +634,30 @@ HTML_PAGE = r"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Chapter 19 Demo — Query Optimization (Elmasri &amp; Navathe)</title>
+<title>QueryOpt Workbench — Chapter 19 (Elmasri &amp; Navathe)</title>
 <style>
   :root {
-    --bg: #F1F5F9;
+    --bg: #F4F6F9;
     --surface: #FFFFFF;
-    --surface-alt: #F8FAFC;
+    --surface-2: #F8FAFC;
+    --rail: #0F233D;
+    --rail-hover: #1B375C;
     --navy: #1E3A5F;
-    --navy-deep: #0F233D;
-    --blue: #2E5BBA;
+    --blue: #2563EB;
     --blue-soft: #EFF6FF;
     --emerald: #059669;
     --emerald-soft: #ECFDF5;
-    --emerald-border: #A7F3D0;
     --red: #DC2626;
     --red-soft: #FEF2F2;
-    --red-border: #FECACA;
     --amber: #D97706;
     --amber-soft: #FFFBEB;
-    --amber-border: #FDE68A;
     --text: #0F172A;
-    --text-secondary: #334155;
+    --text-2: #334155;
     --muted: #64748B;
-    --border: #CBD5E1;
-    --border-light: #E2E8F0;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
     --radius: 12px;
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
   }
   * { box-sizing: border-box; }
   body {
@@ -667,789 +665,931 @@ HTML_PAGE = r"""<!DOCTYPE html>
     font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
     background: var(--bg);
     color: var(--text);
+    font-size: 14.5px;
     line-height: 1.5;
-    font-size: 15px;
-    transition: font-size 0.15s ease;
-  }
-  body.projector-mode {
-    font-size: 17.5px;
-  }
-  header {
-    background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 60%, #264B7A 100%);
-    color: #fff;
-    padding: 16px 28px;
-    border-bottom: 3px solid var(--blue);
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 14px;
-    box-shadow: 0 4px 12px rgba(15, 35, 61, 0.18);
+    min-height: 100vh;
   }
-  header h1 { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: 0.2px; }
-  header .sub { font-size: 0.86rem; color: #CBD5E1; margin-top: 3px; }
-  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .badge {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.28);
+  body.projector-mode { font-size: 17px; }
+
+  /* Left Navigation Rail */
+  aside.rail {
+    width: 230px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #0B192C 0%, var(--rail) 100%);
     color: #E2E8F0;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 0.82rem;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .brand {
+    padding: 4px 10px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 18px;
+  }
+  .brand-title { font-weight: 800; font-size: 1.12rem; color: #fff; letter-spacing: 0.3px; }
+  .brand-sub { font-size: 0.76rem; color: #93C5FD; margin-top: 3px; }
+
+  .nav-group { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #CBD5E1;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
     font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .nav-btn:hover { background: var(--rail-hover); color: #fff; }
+  .nav-btn.active {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+  }
+  .rail-footer {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .db-pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.76rem;
+    color: #CBD5E1;
   }
   .proj-btn {
-    background: rgba(46, 91, 186, 0.35);
-    border: 1px solid #93C5FD;
-    color: #FFFFFF;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .proj-btn:hover { background: var(--blue); }
-  .proj-btn.active { background: #10B981; border-color: #6EE7B7; color: #064E3B; }
-
-  .container { max-width: 1440px; margin: 20px auto; padding: 0 22px 56px; }
-  .tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
-  .tab-btn {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--navy);
-    font-weight: 600;
-    padding: 10px 20px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-size: 0.94rem;
-    transition: all 0.15s ease;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-  }
-  .tab-btn:hover { border-color: var(--blue); background: var(--blue-soft); }
-  .tab-btn.active {
-    background: var(--navy);
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(147,197,253,0.4);
     color: #fff;
-    border-color: var(--navy);
-    box-shadow: 0 4px 12px rgba(30, 58, 95, 0.25);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .proj-btn.active { background: var(--emerald); border-color: #6EE7B7; }
+
+  /* Main Workspace */
+  main.workspace {
+    flex: 1;
+    min-width: 0;
+    padding: 20px 26px 48px;
+    max-width: 1440px;
   }
   .panel { display: none; }
   .panel.active { display: block; }
 
-  .layout {
-    display: grid;
-    grid-template-columns: 330px 1fr;
-    gap: 20px;
-    align-items: start;
-  }
-  @media (max-width: 1020px) {
-    .layout { grid-template-columns: 1fr; }
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius);
-    padding: 18px;
-    box-shadow: var(--shadow);
+  @media (max-width: 900px) {
+    body { flex-direction: column; }
+    aside.rail { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .brand { border-bottom: none; margin-bottom: 0; padding: 0; }
+    .nav-group { flex-direction: row; flex: initial; }
+    .rail-footer { border-top: none; padding-top: 0; flex-direction: row; }
   }
 
-  .sidebar-sticky { position: sticky; top: 16px; }
-  .preset-list { display: flex; flex-direction: column; gap: 6px; }
-  .preset-item {
-    text-align: left;
-    background: var(--surface-alt);
-    border: 1px solid var(--border-light);
-    border-left: 4px solid transparent;
-    border-radius: 9px;
-    padding: 10px 12px;
-    cursor: pointer;
-    transition: all 0.14s ease;
-  }
-  .preset-item:hover { background: var(--blue-soft); border-color: #BFDBFE; }
-  .preset-item.active {
-    background: var(--blue-soft);
-    border-color: var(--blue);
-    border-left: 4px solid var(--blue);
-    box-shadow: 0 2px 6px rgba(46, 91, 186, 0.12);
-  }
-  .preset-sec { font-size: 0.72rem; font-weight: 700; color: var(--blue); margin-bottom: 2px; }
-  .preset-title { font-weight: 600; font-size: 0.89rem; color: var(--navy); margin: 0; }
-
-  .banner {
+  /* Top Control Deck */
+  .control-deck {
     background: var(--surface);
-    border: 1px solid var(--border-light);
-    border-left: 5px solid var(--blue);
-    padding: 16px 20px;
-    border-radius: var(--radius);
-    margin-bottom: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    box-shadow: var(--shadow);
-  }
-  .sec-tag {
-    display: inline-block;
-    background: var(--blue-soft);
-    color: var(--blue);
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.3px;
-    margin-bottom: 4px;
-  }
-  .run-btn {
-    background: linear-gradient(135deg, var(--blue) 0%, var(--navy) 100%);
-    color: #fff;
-    border: none;
-    padding: 11px 22px;
-    border-radius: 9px;
-    font-weight: 700;
-    font-size: 0.94rem;
-    cursor: pointer;
-    white-space: nowrap;
-    box-shadow: 0 3px 10px rgba(46, 91, 186, 0.25);
-    transition: transform 0.1s ease, box-shadow 0.15s ease;
-  }
-  .run-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(46, 91, 186, 0.32); }
-  .run-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
-  .sec-btn {
-    background: var(--surface);
-    color: var(--navy);
     border: 1px solid var(--border);
-    padding: 10px 18px;
-    border-radius: 9px;
-    font-weight: 600;
-    font-size: 0.92rem;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .sec-btn:hover { background: var(--surface-alt); border-color: var(--navy); }
-  .sec-btn:disabled { opacity: 0.6; cursor: wait; }
-
-  .metrics-bar {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-    gap: 14px;
-    margin-bottom: 14px;
-  }
-  .metric-box {
-    background: var(--surface);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-    box-shadow: var(--shadow);
-    border-top: 3px solid var(--border);
-  }
-  .metric-box .label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
-  .metric-box .val { font-size: 1.42rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
-  .metric-box.bad { border-top-color: var(--red); }
-  .metric-box.bad .val { color: var(--red); }
-  .metric-box.good { border-top-color: var(--emerald); }
-  .metric-box.good .val { color: var(--emerald); }
-  .metric-box.speedup { border-top-color: var(--blue); background: var(--blue-soft); }
-  .metric-box.speedup .val { color: var(--blue); }
-  .metric-box.warn { border-top-color: var(--red); background: var(--red-soft); }
-  .metric-box.warn .val { color: var(--red); font-size: 1.08rem; }
-
-  .flow-card {
-    background: var(--surface);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    margin-bottom: 14px;
-    box-shadow: var(--shadow);
-  }
-  .flow-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .flow-title { font-weight: 700; font-size: 0.94rem; color: var(--navy); }
-  .flow-controls { display: flex; gap: 6px; align-items: center; }
-  .step-btn {
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    color: var(--navy);
-    padding: 4px 11px;
-    border-radius: 6px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .step-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
-  .flow-steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    gap: 10px;
-    align-items: stretch;
-  }
-  .flow-node {
-    background: var(--surface-alt);
-    border: 1px solid var(--border-light);
-    border-radius: 9px;
-    padding: 10px 12px;
-    position: relative;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .flow-node.active {
-    background: var(--blue-soft);
-    border-color: var(--blue);
-    box-shadow: 0 3px 10px rgba(46, 91, 186, 0.16);
-    transform: translateY(-2px);
-  }
-  .flow-node.good-node.active {
-    background: var(--emerald-soft);
-    border-color: var(--emerald);
-  }
-  .flow-node.bad-node.active {
-    background: var(--red-soft);
-    border-color: var(--red);
-  }
-  .flow-num {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 800;
-    background: var(--navy);
-    color: #fff;
-    padding: 1px 7px;
-    border-radius: 999px;
-    margin-bottom: 5px;
-  }
-  .flow-node.active .flow-num { background: var(--blue); }
-  .flow-node.good-node.active .flow-num { background: var(--emerald); }
-  .flow-node.bad-node.active .flow-num { background: var(--red); }
-  .flow-node-title { font-weight: 700; font-size: 0.85rem; color: var(--navy); margin-bottom: 3px; }
-  .flow-node-desc { font-size: 0.79rem; color: var(--text-secondary); line-height: 1.38; }
-
-  .chart-card {
-    background: var(--surface);
-    border: 1px solid var(--border-light);
     border-radius: var(--radius);
     padding: 14px 18px;
     margin-bottom: 16px;
     box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  .cmp-row { display: flex; align-items: center; gap: 12px; margin: 8px 0; font-size: 0.88rem; }
-  .cmp-label { width: 135px; font-weight: 700; color: var(--navy); }
-  .cmp-track { flex: 1; background: #E2E8F0; height: 24px; border-radius: 8px; overflow: hidden; }
-  .cmp-fill-bad {
-    background: linear-gradient(90deg, #F87171, #DC2626);
-    height: 100%;
-    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  .deck-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
   }
-  .cmp-fill-good {
-    background: linear-gradient(90deg, #34D399, #059669);
-    height: 100%;
-    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
   }
-  .cmp-val { width: 100px; text-align: right; font-family: "JetBrains Mono", Consolas, monospace; font-weight: 700; }
-  .fair-note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+  .pill:hover { border-color: var(--blue); color: var(--blue); }
+  .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-  .compare-grid {
+  .scenario-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .scenario-select {
+    flex: 1;
+    min-width: 260px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 0.94rem;
+    cursor: pointer;
+  }
+  .icon-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--navy);
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
+  .run-btn {
+    background: linear-gradient(135deg, var(--blue) 0%, #1D4ED8 100%);
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.94rem;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    white-space: nowrap;
+  }
+  .run-btn:hover { filter: brightness(1.06); }
+  .run-btn:disabled { opacity: 0.6; cursor: wait; }
+
+  .summary-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--text-2);
+    background: var(--blue-soft);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border-left: 4px solid var(--blue);
+  }
+  .sec-badge {
+    background: var(--navy);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  /* Hero Visual Stage (SVG + Stepper) */
+  .visual-stage {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 1120px) {
+    .visual-stage { grid-template-columns: 1fr; }
+  }
+  .svg-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .stage-head {
+    padding: 10px 16px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--navy);
+  }
+  .svg-canvas-wrap {
+    flex: 1;
+    min-height: 290px;
+    background-color: #FAFBFD;
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 18px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .svg-canvas-wrap svg {
+    width: 100%;
+    height: auto;
+    max-height: 310px;
+  }
+
+  .stepper-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .step-list {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .step-item {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 9px;
+    padding: 9px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-left: 4px solid var(--border-strong);
+  }
+  .step-item:hover { border-color: var(--blue); }
+  .step-item.active {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+    border-left-color: var(--blue);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+  }
+  .step-item.bad-step.active { background: var(--red-soft); border-color: var(--red); border-left-color: var(--red); }
+  .step-item.good-step.active { background: var(--emerald-soft); border-color: var(--emerald); border-left-color: var(--emerald); }
+  .step-head { font-weight: 700; font-size: 0.84rem; color: var(--navy); display: flex; justify-content: space-between; }
+  .step-desc { font-size: 0.79rem; color: var(--text-2); margin-top: 2px; }
+  .step-controls {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .ctl-btn {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--navy);
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ctl-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
+
+  /* Metrics & Benchmark Comparison */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 900px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 15px;
+    box-shadow: var(--shadow);
+  }
+  .kpi .lbl { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .kpi .num { font-size: 1.35rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .kpi.bad .num { color: var(--red); }
+  .kpi.good .num { color: var(--emerald); }
+  .kpi.speed { background: var(--blue-soft); border-color: #BFDBFE; }
+  .kpi.speed .num { color: var(--blue); }
+  .kpi.warn { background: var(--red-soft); border-color: #FECACA; }
+  .kpi.warn .num { color: var(--red); font-size: 1.05rem; }
+
+  .diff-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
-  @media (max-width: 1150px) {
-    .compare-grid { grid-template-columns: 1fr; }
-  }
-  .side-card {
-    border: 1px solid var(--border-light);
+  @media (max-width: 1080px) { .diff-grid { grid-template-columns: 1fr; } }
+  .code-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
-    background: var(--surface);
     box-shadow: var(--shadow);
   }
-  .side-head {
-    padding: 12px 16px;
+  .code-head {
+    padding: 10px 14px;
     font-weight: 700;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
-  .side-head.bad { background: var(--red-soft); color: #991B1B; border-bottom: 2px solid var(--red-border); }
-  .side-head.good { background: var(--emerald-soft); color: #065F46; border-bottom: 2px solid var(--emerald-border); }
-  .side-body { padding: 14px 16px; }
-
+  .code-head.bad { background: var(--red-soft); color: #991B1B; border-bottom: 1px solid #FECACA; }
+  .code-head.good { background: var(--emerald-soft); color: #065F46; border-bottom: 1px solid #A7F3D0; }
+  .code-body { padding: 12px 14px; }
   pre.sql-box {
     background: #0F172A;
     color: #E2E8F0;
-    padding: 12px 14px;
+    padding: 11px 13px;
     border-radius: 8px;
-    font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
-    font-size: 0.84rem;
-    line-height: 1.5;
+    font-family: "JetBrains Mono", Consolas, monospace;
+    font-size: 0.82rem;
+    line-height: 1.48;
     overflow-x: auto;
-    margin: 0 0 14px;
+    margin: 0 0 12px;
   }
   .kw { color: #60A5FA; font-weight: 700; }
   .str { color: #34D399; }
-  .num { color: #FBBF24; }
+  .num-lit { color: #FBBF24; }
 
-  .plan-visual {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .plan-node {
+  .plan-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  .p-node {
     display: flex;
     align-items: center;
-    gap: 10px;
-    background: var(--surface-alt);
-    border: 1px solid var(--border-light);
-    border-left: 4px solid var(--muted);
-    border-radius: 8px;
-    padding: 8px 12px;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
     font-family: "JetBrains Mono", Consolas, monospace;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
   }
-  .plan-node.scan { background: var(--red-soft); border-color: var(--red-border); border-left-color: var(--red); color: #991B1B; }
-  .plan-node.search { background: var(--emerald-soft); border-color: var(--emerald-border); border-left-color: var(--emerald); color: #065F46; }
-  .plan-node.temp { background: var(--amber-soft); border-color: var(--amber-border); border-left-color: var(--amber); color: #92400E; }
-  .plan-badge {
+  .p-node.scan { background: var(--red-soft); border-color: #FECACA; color: #991B1B; }
+  .p-node.search { background: var(--emerald-soft); border-color: #A7F3D0; color: #065F46; }
+  .p-node.temp { background: var(--amber-soft); border-color: #FDE68A; color: #92400E; }
+  .p-tag {
     font-family: "Inter", sans-serif;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 5px;
-    white-space: nowrap;
-    text-transform: uppercase;
-  }
-  .plan-node.scan .plan-badge { background: #DC2626; color: #fff; }
-  .plan-node.search .plan-badge { background: #059669; color: #fff; }
-  .plan-node.temp .plan-badge { background: #D97706; color: #fff; }
-  .plan-node.other .plan-badge { background: #475569; color: #fff; }
-  .plan-arrow { text-align: center; color: var(--muted); font-size: 0.78rem; line-height: 1; user-select: none; }
-
-  .plan-legend {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    font-size: 0.79rem;
-    color: var(--muted);
-    margin-top: 10px;
-    padding: 8px 12px;
-    background: var(--surface);
-    border-radius: 8px;
-    border: 1px solid var(--border-light);
-  }
-  .takeaway {
-    margin-top: 14px;
-    background: var(--amber-soft);
-    border: 1px solid var(--amber-border);
-    border-left: 5px solid var(--amber);
-    padding: 12px 16px;
-    border-radius: var(--radius);
-    font-size: 0.92rem;
-    color: #78350F;
-  }
-
-  table.data-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.84rem;
-    margin-top: 10px;
-  }
-  table.data-table th, table.data-table td {
-    border: 1px solid var(--border-light);
-    padding: 8px 10px;
-    text-align: left;
-  }
-  table.data-table th {
-    background: var(--navy);
+    padding: 2px 6px;
+    border-radius: 4px;
     color: #fff;
-    font-weight: 600;
+    background: var(--muted);
+    white-space: nowrap;
   }
-  table.data-table tr:nth-child(even) td { background: var(--surface-alt); }
+  .p-node.scan .p-tag { background: var(--red); }
+  .p-node.search .p-tag { background: var(--emerald); }
+  .p-node.temp .p-tag { background: var(--amber); }
+
+  .takeaway-box {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--amber);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.89rem;
+    color: var(--text-2);
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 10px; }
+  table.data-table th, table.data-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+  table.data-table th { background: var(--navy); color: #fff; }
+  table.data-table tr:nth-child(even) td { background: var(--surface-2); }
 
   textarea.sql-editor {
     width: 100%;
     min-height: 140px;
     font-family: "JetBrains Mono", Consolas, monospace;
-    font-size: 0.92rem;
-    padding: 14px;
-    border-radius: 10px;
+    font-size: 0.9rem;
+    padding: 12px;
+    border-radius: 9px;
     border: 1px solid var(--border);
     background: #0F172A;
     color: #F8FAFC;
-    resize: vertical;
   }
-  .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-  .chip {
-    background: var(--surface-alt);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--navy);
-    cursor: pointer;
-    transition: all 0.12s ease;
-  }
-  .chip:hover { background: var(--blue-soft); border-color: var(--blue); }
-
-  .bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.86rem; }
-  .bar-label { width: 125px; font-weight: 600; color: var(--text-secondary); }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 0.85rem; }
+  .bar-label { width: 120px; font-weight: 600; }
   .bar-track { flex: 1; background: #E2E8F0; height: 22px; border-radius: 6px; overflow: hidden; }
   .bar-fill { background: linear-gradient(90deg, var(--navy), var(--blue)); height: 100%; }
-  .bar-val { width: 115px; text-align: right; font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.82rem; }
-  .error-box {
-    background: var(--red-soft);
-    border: 1px solid var(--red-border);
-    color: #991B1B;
-    padding: 10px 14px;
-    border-radius: 8px;
-    margin-top: 10px;
-    font-weight: 600;
-  }
-  pre.ddl-box {
-    background: #0F172A;
-    color: #E2E8F0;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-family: Consolas, monospace;
-    font-size: 0.78rem;
-    overflow-x: auto;
-    margin: 6px 0 0;
-  }
+  .bar-val { width: 115px; text-align: right; font-family: Consolas, monospace; font-size: 0.8rem; }
+  .error-box { background: var(--red-soft); border: 1px solid #FECACA; color: #991B1B; padding: 10px 14px; border-radius: 8px; margin-top: 10px; font-weight: 600; }
+  pre.ddl-box { background: #0F172A; color: #E2E8F0; padding: 10px; border-radius: 8px; font-family: Consolas, monospace; font-size: 0.76rem; overflow-x: auto; }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>Chapter 19 Demo: Query Processing &amp; Optimization</h1>
-    <div class="sub">COMPANY Schema (Elmasri &amp; Navathe 7th Ed) &bull; Live SQLite Query Planner &amp; Benchmarks &bull; PTIT</div>
-  </div>
-  <div class="header-actions">
-    <button id="proj-toggle" class="proj-btn" onclick="toggleProjectorMode()">Projector Mode (Chữ lớn)</button>
-    <div id="db-badge" class="badge">Đang tải thống kê CSDL...</div>
-  </div>
-</header>
 
-<div class="container">
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('benchmarks', this)">1. So sánh Before / After (11 Kịch bản)</button>
-    <button class="tab-btn" onclick="switchTab('sandbox', this)">2. SQL Sandbox &amp; EXPLAIN PLAN</button>
-    <button class="tab-btn" onclick="switchTab('catalog', this)">3. System Catalog, Triggers &amp; Histograms</button>
+<aside class="rail">
+  <div class="brand">
+    <div class="brand-title">QueryOpt Lab</div>
+    <div class="brand-sub">Chapter 19 &bull; Elmasri 7th Ed</div>
   </div>
+  <div class="nav-group">
+    <button class="nav-btn active" onclick="switchView('lab', this)">&#9889; Optimization Lab</button>
+    <button class="nav-btn" onclick="switchView('sandbox', this)">&#128269; SQL Playground</button>
+    <button class="nav-btn" onclick="switchView('catalog', this)">&#128202; Catalog &amp; Stats</button>
+  </div>
+  <div class="rail-footer">
+    <button id="proj-toggle" class="proj-btn" onclick="toggleProjector()">Projector Mode</button>
+    <div id="db-badge" class="db-pill">Loading DB...</div>
+  </div>
+</aside>
 
-  <div id="tab-benchmarks" class="panel active">
-    <div class="layout">
-      <div class="card sidebar-sticky">
-        <h3 style="margin-top:0; margin-bottom:10px; color:var(--navy); font-size:1rem;">Kịch bản theo Chương 19</h3>
-        <div id="preset-list" class="preset-list"></div>
+<main class="workspace">
+  <!-- VIEW 1: OPTIMIZATION LAB -->
+  <section id="view-lab" class="panel active">
+    <div class="control-deck">
+      <div class="deck-top">
+        <div class="filter-pills" id="cat-filters">
+          <button class="pill active" onclick="filterGroup('all', this)">Tất cả (11)</button>
+          <button class="pill" onclick="filterGroup('19.1', this)">19.1–19.2 Trees &amp; Views</button>
+          <button class="pill" onclick="filterGroup('19.3', this)">19.3–19.4 Select &amp; Cost</button>
+          <button class="pill" onclick="filterGroup('19.6', this)">19.6–19.7 Joins &amp; Top-k</button>
+          <button class="pill" onclick="filterGroup('19.8', this)">19.8–19.10 DW &amp; Semantic</button>
+        </div>
+        <button id="run-preset-btn" class="run-btn" onclick="runCurrentPreset()">&#9654; Run Live Benchmark</button>
       </div>
 
-      <div>
-        <div class="banner">
-          <div style="flex:1; min-width:260px;">
-            <div id="p-section" class="sec-tag"></div>
-            <h2 id="p-title" style="margin:4px 0 6px; font-size:1.22rem; color:var(--navy);">Chọn một kịch bản demo</h2>
-            <div id="p-summary" style="font-size:0.92rem; color:var(--text-secondary);"></div>
-          </div>
-          <button id="run-preset-btn" class="run-btn" onclick="runCurrentPreset()">&#9654; Chạy so sánh (Run)</button>
+      <div class="scenario-bar">
+        <button class="icon-btn" onclick="prevNextPreset(-1)" title="Kịch bản trước">&#9664;</button>
+        <select id="scenario-select" class="scenario-select" onchange="selectPreset(this.value)"></select>
+        <button class="icon-btn" onclick="prevNextPreset(1)" title="Kịch bản tiếp">&#9654;</button>
+      </div>
+
+      <div class="summary-strip">
+        <span id="p-section" class="sec-badge"></span>
+        <span id="p-summary"></span>
+      </div>
+    </div>
+
+    <!-- HERO SVG VISUALIZER -->
+    <div class="visual-stage">
+      <div class="svg-card">
+        <div class="stage-head">
+          <span id="svg-stage-title">Sơ đồ minh họa thuật toán (Algorithm Step Diagram)</span>
+          <span id="svg-step-badge" style="color:var(--blue); font-size:0.8rem;">Step 1 / 4</span>
         </div>
+        <div id="svg-canvas" class="svg-canvas-wrap"></div>
+      </div>
 
-        <div class="flow-card">
-          <div class="flow-header">
-            <div class="flow-title">Sơ đồ các bước thuật toán (Step-by-Step Operation Flow)</div>
-            <div class="flow-controls">
-              <button class="step-btn" onclick="stepFlow(-1)">&#9664; Trước</button>
-              <button class="step-btn" onclick="stepFlow(1)">Tiếp &#9654;</button>
-              <button class="step-btn" onclick="playFlow()">&#9654; Tự động chạy</button>
-            </div>
-          </div>
-          <div id="flow-steps" class="flow-steps"></div>
+      <div class="stepper-card">
+        <div class="stage-head">
+          <span>Các bước thực hiện (Execution Steps)</span>
         </div>
-
-        <div class="metrics-bar">
-          <div class="metric-box bad"><div class="label">Trước tối ưu (Before)</div><div id="m-bad" class="val">--</div></div>
-          <div class="metric-box good"><div class="label">Sau tối ưu (After)</div><div id="m-good" class="val">--</div></div>
-          <div class="metric-box speedup"><div class="label">Hệ số tăng tốc</div><div id="m-speed" class="val">--</div></div>
-          <div id="m-rows-box" class="metric-box"><div class="label">Số dòng kết quả</div><div id="m-rows" class="val">--</div></div>
-        </div>
-
-        <div class="chart-card">
-          <div class="cmp-row">
-            <div class="cmp-label">Trước tối ưu</div>
-            <div class="cmp-track"><div id="cmp-bar-bad" class="cmp-fill-bad" style="width:0%"></div></div>
-            <div id="cmp-val-bad" class="cmp-val">--</div>
-          </div>
-          <div class="cmp-row">
-            <div class="cmp-label">Sau tối ưu</div>
-            <div class="cmp-track"><div id="cmp-bar-good" class="cmp-fill-good" style="width:0%"></div></div>
-            <div id="cmp-val-good" class="cmp-val">--</div>
-          </div>
-          <div class="fair-note">* Đo trên warm buffer pool (sau khi làm ấm bộ đệm) để phản ánh trung thực chi phí kế hoạch thực thi.</div>
-        </div>
-
-        <div class="compare-grid">
-          <div class="side-card">
-            <div class="side-head bad"><span id="bad-label">Trước tối ưu</span><span id="bad-time"></span></div>
-            <div class="side-body">
-              <pre id="bad-sql" class="sql-box"></pre>
-              <strong style="font-size:0.84rem; color:var(--navy);">SƠ ĐỒ THỰC THI (EXPLAIN QUERY PLAN):</strong>
-              <div id="bad-plan" class="plan-visual"><div class="plan-node other"><span class="plan-badge">READY</span><span>Nhấn "Chạy so sánh (Run)" để xem kế hoạch thực thi.</span></div></div>
-            </div>
-          </div>
-          <div class="side-card">
-            <div class="side-head good"><span id="good-label">Sau tối ưu</span><span id="good-time"></span></div>
-            <div class="side-body">
-              <pre id="good-sql" class="sql-box"></pre>
-              <strong style="font-size:0.84rem; color:var(--navy);">SƠ ĐỒ THỰC THI (EXPLAIN QUERY PLAN):</strong>
-              <div id="good-plan" class="plan-visual"><div class="plan-node other"><span class="plan-badge">READY</span><span>Nhấn "Chạy so sánh (Run)" để xem kế hoạch thực thi.</span></div></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="plan-legend">
-          <span><strong style="color:#DC2626;">&#9632; FULL SCAN</strong>: Quét toàn bảng (tốn chi phí I/O)</span>
-          <span><strong style="color:#059669;">&#9632; INDEX SEARCH / COVERING</strong>: Tra chỉ mục B+-Tree (nhanh)</span>
-          <span><strong style="color:#D97706;">&#9632; TEMP B-TREE / SUBQUERY</strong>: Sắp xếp tạm / Truy vấn lồng</span>
-        </div>
-
-        <div id="p-takeaway" class="takeaway"></div>
-
-        <div class="card" style="margin-top:16px;">
-          <strong style="color:var(--navy);">Dữ liệu mẫu trả về (10 dòng đầu từ câu truy vấn Sau tối ưu)</strong>
-          <div id="sample-table-wrap" style="overflow-x:auto; color:var(--muted); margin-top:6px;">Nhấn "Chạy so sánh (Run)" để xem dữ liệu kết quả.</div>
+        <div id="step-list" class="step-list"></div>
+        <div class="step-controls">
+          <button class="ctl-btn" onclick="stepMove(-1)">&#9664; Trước</button>
+          <button class="ctl-btn" onclick="playSteps()">&#9654; Tự động</button>
+          <button class="ctl-btn" onclick="stepMove(1)">Tiếp &#9654;</button>
         </div>
       </div>
     </div>
-  </div>
 
-  <div id="tab-sandbox" class="panel">
+    <!-- KPI METRICS -->
+    <div class="kpi-row">
+      <div class="kpi bad"><div class="lbl">Before (Chưa tối ưu)</div><div id="m-bad" class="num">--</div></div>
+      <div class="kpi good"><div class="lbl">After (Đã tối ưu)</div><div id="m-good" class="num">--</div></div>
+      <div class="kpi speed"><div class="lbl">Tăng tốc (Speedup)</div><div id="m-speed" class="num">--</div></div>
+      <div id="m-rows-box" class="kpi"><div class="lbl">Kết quả (Rows)</div><div id="m-rows" class="num">--</div></div>
+    </div>
+
+    <!-- SQL & EXPLAIN COMPARISON -->
+    <div class="diff-grid">
+      <div class="code-card">
+        <div class="code-head bad"><span id="bad-label">Before</span><span id="bad-time"></span></div>
+        <div class="code-body">
+          <pre id="bad-sql" class="sql-box"></pre>
+          <strong style="font-size:0.8rem; color:var(--navy);">EXPLAIN QUERY PLAN (BEFORE):</strong>
+          <div id="bad-plan" class="plan-list"><div class="p-node"><span class="p-tag">WAIT</span><span>Bấm "Run Live Benchmark" để đo trên 302k+ dòng.</span></div></div>
+        </div>
+      </div>
+      <div class="code-card">
+        <div class="code-head good"><span id="good-label">After</span><span id="good-time"></span></div>
+        <div class="code-body">
+          <pre id="good-sql" class="sql-box"></pre>
+          <strong style="font-size:0.8rem; color:var(--navy);">EXPLAIN QUERY PLAN (AFTER):</strong>
+          <div id="good-plan" class="plan-list"><div class="p-node"><span class="p-tag">WAIT</span><span>Bấm "Run Live Benchmark" để đo trên 302k+ dòng.</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="p-takeaway" class="takeaway-box"></div>
+
+    <div class="card" style="margin-top:14px;">
+      <strong style="color:var(--navy);">Dữ liệu mẫu trả về (10 dòng đầu từ câu tối ưu)</strong>
+      <div id="sample-table-wrap" style="overflow-x:auto; color:var(--muted); margin-top:6px;">Chưa chạy benchmark.</div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: SQL PLAYGROUND -->
+  <section id="view-sandbox" class="panel">
     <div class="card">
-      <h3 style="margin-top:0; color:var(--navy);">SQL Sandbox Tương tác (Chỉ đọc &bull; Tự ngắt sau 4s)</h3>
-      <div class="chip-row" id="sandbox-chips"></div>
+      <h2 style="margin:0 0 10px; font-size:1.15rem; color:var(--navy);">SQL Playground (Read-Only Sandbox &bull; Timeout 4s)</h2>
+      <div class="filter-pills" id="sandbox-chips" style="margin-bottom:10px;"></div>
       <textarea id="sandbox-sql" class="sql-editor">SELECT E.Ssn, E.Lname, E.Salary, D.Dname
 FROM EMPLOYEE E
 JOIN DEPARTMENT D ON E.Dno = D.Dnumber
 WHERE E.Salary > 250000
 LIMIT 15;</textarea>
       <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <button id="sb-run-btn" class="run-btn" onclick="runSandboxSql(false)">&#9654; Thực thi &amp; Đo chi phí</button>
-        <button id="sb-exp-btn" class="sec-btn" onclick="runSandboxSql(true)">Chỉ xem EXPLAIN PLAN (An toàn)</button>
+        <button id="sb-run-btn" class="run-btn" onclick="runSandboxSql(false)">&#9654; Execute &amp; Time</button>
+        <button id="sb-exp-btn" class="icon-btn" onclick="runSandboxSql(true)">EXPLAIN Only (Safe)</button>
         <span id="sb-metrics" style="font-weight:700; color:var(--navy);"></span>
       </div>
       <div id="sb-error" class="error-box" style="display:none;"></div>
-      <div style="margin-top:16px;">
-        <strong style="color:var(--navy);">SƠ ĐỒ KẾ HOẠCH THỰC THI (EXPLAIN QUERY PLAN)</strong>
-        <div id="sb-plan" class="plan-visual"><div class="plan-node other"><span class="plan-badge">INFO</span><span>Nhập SQL hoặc chọn mẫu phía trên rồi bấm Thực thi / Chỉ xem EXPLAIN.</span></div></div>
+      <div style="margin-top:14px;">
+        <strong style="color:var(--navy);">EXPLAIN QUERY PLAN</strong>
+        <div id="sb-plan" class="plan-list"></div>
       </div>
-      <div style="margin-top:16px; overflow-x:auto;" id="sb-table"></div>
+      <div style="margin-top:14px; overflow-x:auto;" id="sb-table"></div>
     </div>
-  </div>
+  </section>
 
-  <div id="tab-catalog" class="panel">
-    <div class="compare-grid">
+  <!-- VIEW 3: CATALOG & HISTOGRAMS -->
+  <section id="view-catalog" class="panel">
+    <div class="diff-grid">
       <div class="card">
-        <h3 style="margin-top:0; color:var(--navy);">Biểu đồ Histogram Lương (Mục 19.3.3 / Hình 19.4)</h3>
+        <h3 style="margin-top:0; color:var(--navy);">Salary Histogram (Section 19.3.3 / Figure 19.4)</h3>
         <div id="hist-bars"></div>
-        <h4 style="margin-top:20px; color:var(--navy);">Phân bố lệch giới tính Sex (1% 'M' vs 99% 'F' — Mục 19.9.5)</h4>
+        <h4 style="margin-top:20px; color:var(--navy);">Skewed Sex Distribution (1% 'M' vs 99% 'F' — Section 19.9.5)</h4>
         <div id="sex-bars"></div>
-        <h4 style="margin-top:20px; color:var(--navy);">Triggers cập nhật tăng dần MV_DEPT_SUMMARY (Mục 19.2.4)</h4>
+        <h4 style="margin-top:20px; color:var(--navy);">Incremental View Maintenance Triggers (Section 19.2.4)</h4>
         <div id="cat-triggers"></div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0; color:var(--navy);">Kích thước bảng &amp; Thống kê Catalog (sqlite_stat1)</h3>
+        <h3 style="margin-top:0; color:var(--navy);">Table Sizes &amp; Catalog Statistics (sqlite_stat1)</h3>
         <div id="cat-tables"></div>
-        <h4 style="margin-top:18px; color:var(--navy);">Chi tiết thống kê ANALYZE (sqlite_stat1)</h4>
-        <div id="cat-stat1" style="max-height:420px; overflow-y:auto;"></div>
+        <h4 style="margin-top:18px; color:var(--navy);">ANALYZE Index Statistics (sqlite_stat1)</h4>
+        <div id="cat-stat1" style="max-height:430px; overflow-y:auto;"></div>
       </div>
     </div>
-  </div>
-</div>
+  </section>
+</main>
 
 <script>
 let PRESETS = [];
+let FILTERED_PRESETS = [];
 let CURRENT_ID = null;
-let FLOW_IDX = 0;
-let FLOW_TIMER = null;
+let CUR_STEP = 0;
+let STEP_TIMER = null;
 
-const OPERATION_FLOWS = {
-  heuristic_aquarius: [
-    {t: "1. Canonical Tree", d: "Tích Đề-các (E × W) × P rồi mới lọc ở đỉnh cây.", cls: "bad-node"},
-    {t: "2. Push SELECT (σ)", d: "Đẩy Pname='Aquarius' xuống PROJECT và Bdate xuống EMPLOYEE.", cls: ""},
-    {t: "3. Reorder Leaves", d: "Đảo PROJECT (chỉ còn 1 dòng) lên làm bảng dẫn đầu.", cls: ""},
-    {t: "4. Equijoin & Push π", d: "Chuyển × + σ thành ⋈ và cắt bỏ cột thừa trung gian.", cls: "good-node"}
-  ],
-  subquery_unnesting: [
-    {t: "1. Correlated EXISTS", d: "Quét từng dòng trong 100k EMPLOYEE rồi lặp truy vấn con.", cls: "bad-node"},
-    {t: "2. Decorrelation", d: "Gỡ bỏ khối lồng ghép vì D.Dnumber là khóa chính duy nhất.", cls: ""},
-    {t: "3. Index Lookup", d: "Dùng idx_dept_zip tìm đúng 1 phòng ban Zip='30332'.", cls: ""},
-    {t: "4. Index Join", d: "Nối thẳng sang idx_emp_dno lấy đúng nhân viên khớp.", cls: "good-node"}
-  ],
-  semijoin_trap: [
-    {t: "1. Query Q(SJ)", d: "Đếm số DEPARTMENT có ít nhất 1 nhân viên lương > 200k.", cls: ""},
-    {t: "2. Inner Join Trap", d: "Unnest thành JOIN thường gây nhân bản số lượng phòng ban!", cls: "bad-node"},
-    {t: "3. Semi-Join (S=)", d: "Dùng EXISTS hoặc IN: chỉ giữ mỗi DEPARTMENT tối đa 1 lần.", cls: ""},
-    {t: "4. Accurate Count", d: "Kết quả đếm chính xác tuyệt đối số phòng ban thỏa mãn.", cls: "good-node"}
-  ],
-  view_merging: [
-    {t: "1. Materialized View", d: "View GROUP BY gom nhóm toàn bộ 200k WORKS_ON trước khi lọc.", cls: "bad-node"},
-    {t: "2. View Merging", d: "Gộp định nghĩa view vào khối truy vấn ngoài (QG → QT).", cls: ""},
-    {t: "3. Push Selection", d: "Đẩy Pname='Aquarius' vào trước khi thực hiện GROUP BY.", cls: ""},
-    {t: "4. Late Aggregation", d: "Chỉ gom nhóm trên vài dòng sau lọc — giảm mạnh chi phí.", cls: "good-node"}
-  ],
-  op2_low_selectivity: [
-    {t: "1. Range Dno > 5", d: "Độ chọn thấp: khớp hơn 90% số dòng trong 100k EMPLOYEE.", cls: ""},
-    {t: "2. Index Range (S6b)", d: "Bắn tia ngẫu nhiên vào từng block rải rác → CS6b rất cao.", cls: "bad-node"},
-    {t: "3. Cost Comparison", d: "So sánh CS1a (Table Scan) < CS6b (Secondary Range Index).", cls: ""},
-    {t: "4. Choose S1a Scan", d: "Optimizer chủ động chọn Full Table Scan tuần tự cho nhanh.", cls: "good-node"}
-  ],
-  op3_high_selectivity: [
-    {t: "1. Equality Dno = 5", d: "Độ chọn cao: chỉ khớp ~800 / 100,000 nhân viên (0.8%).", cls: ""},
-    {t: "2. Linear Scan (S1a)", d: "Quét toàn bộ 100k dòng tốn chi phí rất lớn.", cls: "bad-node"},
-    {t: "3. B+-Tree Seek (S6a)", d: "Đi qua x tầng chỉ mục idx_emp_dno đến đúng lá.", cls: ""},
-    {t: "4. Choose S6a Index", d: "CS6a = x + 1 + s << b_E → Chọn Index Seek cực nhanh.", cls: "good-node"}
-  ],
-  materialized_view: [
-    {t: "1. Live Aggregation", d: "Mỗi lần hỏi lại quét 100k EMPLOYEE + JOIN + GROUP BY.", cls: "bad-node"},
-    {t: "2. Store MV Table", d: "Lưu sẵn kết quả tổng hợp vào bảng MV_DEPT_SUMMARY.", cls: ""},
-    {t: "3. Trigger Sync", d: "3 Triggers INSERT/UPDATE/DELETE cập nhật tăng dần.", cls: ""},
-    {t: "4. Instant Read", d: "Truy vấn đọc thẳng 125 dòng từ MV chỉ mất < 1 ms.", cls: "good-node"}
-  ],
-  cost_join_q2: [
-    {t: "1. Query Q2 (Stafford)", d: "Nối PROJECT, DEPARTMENT và EMPLOYEE (Hình 19.6).", cls: ""},
-    {t: "2. Naive Order", d: "Xuất phát từ EMPLOYEE (100k) quét nối ngược lên → chậm.", cls: "bad-node"},
-    {t: "3. Catalog Stats", d: "Dùng thống kê số dòng & chỉ mục PROJ_PLOC, EMP_SSN.", cls: ""},
-    {t: "4. Optimal Plan", d: "Lọc PROJECT='Stafford' trước → DEPT → EMP_SSN (chi phí thấp nhất).", cls: "good-node"}
-  ],
-  star_join: [
-    {t: "1. Star Query", d: "Bảng Fact WORKS_ON (200k) nối nhiều bảng Dimension.", cls: ""},
-    {t: "2. Scan Fact First", d: "Quét toàn bộ bảng Fact trước gây nghẽn I/O nặng.", cls: "bad-node"},
-    {t: "3. Filter Dims First", d: "Lọc các chiều nhỏ (PROJECT, EMPLOYEE) ra tập khóa hẹp.", cls: ""},
-    {t: "4. Probe Fact Index", d: "Tra cứu đúng các dòng thỏa mãn trên bảng Fact.", cls: "good-node"}
-  ],
-  topk_limit: [
-    {t: "1. Unindexed Sort", d: "Quét 100k dòng + tạo TEMP B-TREE sắp xếp toàn bộ rồi mới cắt.", cls: "bad-node"},
-    {t: "2. Index on Salary", d: "Sử dụng chỉ mục sắp xếp sẵn idx_emp_salary(Salary DESC).", cls: ""},
-    {t: "3. Pipelined Scan", d: "Đọc theo thứ tự giảm dần từ đầu chỉ mục B+-Tree.", cls: ""},
-    {t: "4. Early Stop (LIMIT)", d: "Dừng ngay khi lấy đủ K=10 dòng đầu tiên (0 sort cost).", cls: "good-node"}
-  ],
-  semantic_opt: [
-    {t: "1. Redundant Join", d: "Truy vấn nối EMPLOYEE với DEPARTMENT dù không lấy cột của D.", cls: "bad-node"},
-    {t: "2. Check FK & NOT NULL", d: "Kiểm tra ràng buộc toàn vẹn: mọi E.Dno hợp lệ đều khớp D.Dnumber.", cls: ""},
-    {t: "3. Join Elimination", d: "Loại bỏ hoàn toàn bảng DEPARTMENT khỏi cây truy vấn.", cls: ""},
-    {t: "4. Single Table Scan", d: "Chỉ cần kiểm tra E.Dno IS NOT NULL trên 1 bảng duy nhất.", cls: "good-node"}
-  ]
-};
-
-function toggleProjectorMode() {
+function toggleProjector() {
   document.body.classList.toggle('projector-mode');
-  const btn = document.getElementById('proj-toggle');
-  btn.classList.toggle('active');
+  document.getElementById('proj-toggle').classList.toggle('active');
 }
 
-function switchTab(id, btn) {
+function switchView(name, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
   btn.classList.add('active');
-}
-
-function highlightSql(sql) {
-  let s = escapeHtml(sql);
-  s = s.replace(/'([^']*)'/g, `<span class="str">'$1'</span>`);
-  s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, `<span class="num">$1</span>`);
-  const kws = ['SELECT','FROM','WHERE','CROSS JOIN','INNER JOIN','LEFT JOIN','JOIN','ON','AND','OR','NOT','IN','EXISTS','GROUP BY','HAVING','ORDER BY','LIMIT','DESC','ASC','AS','COUNT','SUM','IS NOT NULL','IS NULL'];
-  for (const kw of kws) {
-    const re = new RegExp(`\\b(${kw})\\b`, 'g');
-    s = s.replace(re, `<span class="kw">$1</span>`);
-  }
-  return s;
-}
-
-function renderFlow(presetId) {
-  clearInterval(FLOW_TIMER);
-  FLOW_IDX = 0;
-  const steps = OPERATION_FLOWS[presetId] || [
-    {t: "1. Input Query", d: "Phân tích cú pháp SQL.", cls: ""},
-    {t: "2. Transform", d: "Áp dụng quy tắc tương đương / Unnesting.", cls: ""},
-    {t: "3. Cost Model", d: "Ước lượng chi phí I/O qua Catalog.", cls: ""},
-    {t: "4. Execution", d: "Thực thi kế hoạch tối ưu.", cls: "good-node"}
-  ];
-  const wrap = document.getElementById('flow-steps');
-  wrap.innerHTML = steps.map((st, idx) => `
-    <div class="flow-node ${st.cls} ${idx === 0 ? 'active' : ''}" onclick="setFlowStep(${idx})">
-      <div class="flow-num">STEP ${idx + 1}</div>
-      <div class="flow-node-title">${escapeHtml(st.t)}</div>
-      <div class="flow-node-desc">${escapeHtml(st.d)}</div>
-    </div>
-  `).join('');
-}
-
-function setFlowStep(idx) {
-  const nodes = document.querySelectorAll('#flow-steps .flow-node');
-  if (!nodes.length) return;
-  FLOW_IDX = (idx + nodes.length) % nodes.length;
-  nodes.forEach((n, i) => n.classList.toggle('active', i === FLOW_IDX));
-}
-
-function stepFlow(delta) {
-  clearInterval(FLOW_TIMER);
-  setFlowStep(FLOW_IDX + delta);
-}
-
-function playFlow() {
-  clearInterval(FLOW_TIMER);
-  setFlowStep(0);
-  let count = 0;
-  FLOW_TIMER = setInterval(() => {
-    count++;
-    setFlowStep(FLOW_IDX + 1);
-    if (count >= 3) clearInterval(FLOW_TIMER);
-  }, 1100);
-}
-
-function renderPlanVisual(plan) {
-  if (!plan || !plan.length) {
-    return '<div class="plan-node other"><span class="plan-badge">EMPTY</span><span>Không có dòng kế hoạch thực thi.</span></div>';
-  }
-  return plan.map((p, idx) => {
-    const d = p.detail || '';
-    let cls = 'other';
-    let badge = 'STEP';
-    if (d.includes('SCAN') && !d.includes('USING INDEX') && !d.includes('COVERING INDEX')) {
-      cls = 'scan'; badge = 'FULL SCAN';
-    } else if (d.includes('CORRELATED') || d.includes('TEMP B-TREE') || d.includes('MATERIALIZE')) {
-      cls = 'temp'; badge = d.includes('CORRELATED') ? 'SUBQUERY' : 'TEMP/SORT';
-    } else if (d.includes('COVERING INDEX')) {
-      cls = 'search'; badge = 'COVERING IDX';
-    } else if (d.includes('SEARCH') || d.includes('USING INDEX')) {
-      cls = 'search'; badge = 'INDEX SEEK';
-    }
-    const arrow = idx > 0 ? '<div class="plan-arrow">&#8595;</div>' : '';
-    return `${arrow}<div class="plan-node ${cls}"><span class="plan-badge">${badge}</span><span>${escapeHtml(d)}</span></div>`;
-  }).join('');
 }
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function highlightSql(sql) {
+  let s = escapeHtml(sql);
+  s = s.replace(/'([^']*)'/g, `<span class="str">'$1'</span>`);
+  s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, `<span class="num-lit">$1</span>`);
+  const kws = ['SELECT','FROM','WHERE','CROSS JOIN','INNER JOIN','LEFT JOIN','JOIN','ON','AND','OR','NOT','IN','EXISTS','GROUP BY','HAVING','ORDER BY','LIMIT','DESC','ASC','AS','COUNT','SUM','IS NOT NULL','IS NULL'];
+  for (const kw of kws) {
+    s = s.replace(new RegExp(`\\b(${kw})\\b`, 'g'), `<span class="kw">$1</span>`);
+  }
+  return s;
+}
+
+/* ---------- REAL SVG STEP-BY-STEP VISUAL DIAGRAMS ---------- */
+function svgBox(x, y, w, h, title, sub, fill='#EFF6FF', stroke='#2563EB', textCol='#0F172A') {
+  return `
+    <g>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      <text x="${x + w/2}" y="${y + (sub ? h*0.42 : h*0.56)}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="13" fill="${textCol}">${escapeHtml(title)}</text>
+      ${sub ? `<text x="${x + w/2}" y="${y + h*0.74}" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#475569">${escapeHtml(sub)}</text>` : ''}
+    </g>
+  `;
+}
+
+function svgArrow(x1, y1, x2, y2, label='', col='#64748B') {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return `
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2" marker-end="url(#arr)"/>
+    ${label ? `<rect x="${mx-34}" y="${my-10}" width="68" height="18" rx="4" fill="#fff" stroke="${col}" stroke-width="1"/>
+               <text x="${mx}" y="${my+3}" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="${col}">${escapeHtml(label)}</text>` : ''}
+  `;
+}
+
+function getScenarioDiagram(id, step) {
+  const defs = `<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker></defs>`;
+  // 1. Heuristic Tree (Aquarius)
+  if (id === 'heuristic_aquarius') {
+    if (step === 0) return `<svg viewBox="0 0 680 260">${defs}
+      ${svgBox(250, 12, 180, 42, 'π Lname', 'Root Projection', '#FEE2E2', '#DC2626', '#991B1B')}
+      ${svgArrow(340, 72, 340, 56)}
+      ${svgBox(180, 74, 320, 44, 'σ (Pname=Aquarius ∧ Bdate>1957 ∧ Joins)', 'Filter late at top!', '#FEF3C7', '#D97706', '#92400E')}
+      ${svgArrow(340, 136, 340, 120)}
+      ${svgBox(275, 138, 130, 38, '× (Cross)', '200k × 2k', '#FEE2E2', '#DC2626')}
+      ${svgArrow(200, 198, 285, 176)} ${svgArrow(480, 198, 395, 176)}
+      ${svgBox(90, 200, 220, 46, 'E (100k) × W (200k)', 'Cartesian Explosion', '#F8FAFC', '#94A3B8')}
+      ${svgBox(410, 200, 160, 46, 'PROJECT', '2,000 rows', '#F8FAFC', '#94A3B8')}
+    </svg>`;
+    if (step === 1) return `<svg viewBox="0 0 680 260">${defs}
+      ${svgBox(265, 12, 150, 40, 'π Lname', 'Root', '#EFF6FF', '#2563EB')}
+      ${svgArrow(340, 70, 340, 54)}
+      ${svgBox(245, 72, 190, 40, '⋈ Join Conditions', 'Pno=Pnum & Essn=Ssn', '#EFF6FF', '#2563EB')}
+      ${svgArrow(160, 136, 260, 114)} ${svgArrow(520, 136, 420, 114)}
+      ${svgBox(60, 138, 200, 44, 'σ Bdate > 1957-12-31', 'Pushed to EMPLOYEE', '#ECFDF5', '#059669', '#065F46')}
+      ${svgBox(420, 138, 200, 44, "σ Pname = 'Aquarius'", 'Pushed to PROJECT', '#ECFDF5', '#059669', '#065F46')}
+      ${svgArrow(160, 200, 160, 184)} ${svgArrow(520, 200, 520, 184)}
+      ${svgBox(75, 202, 170, 44, 'E × W', 'Still E first (bad)', '#FEF3C7', '#D97706')}
+      ${svgBox(440, 202, 160, 44, 'PROJECT', '2,000 → 1 row!', '#ECFDF5', '#059669')}
+    </svg>`;
+    if (step === 2) return `<svg viewBox="0 0 680 260">${defs}
+      ${svgBox(265, 12, 150, 40, 'π Lname', 'Step 3: Reorder Leaves', '#EFF6FF', '#2563EB')}
+      ${svgArrow(340, 72, 340, 54)}
+      ${svgBox(245, 74, 190, 42, '⋈ Essn = Ssn', '~160 rows', '#EFF6FF', '#2563EB')}
+      ${svgArrow(190, 138, 270, 118, '160 rows', '#059669')} ${svgArrow(490, 138, 410, 118)}
+      ${svgBox(95, 140, 190, 42, '⋈ Pnumber = Pno', 'Drives from P!', '#ECFDF5', '#059669')}
+      ${svgBox(420, 140, 180, 42, 'σ Bdate>57 (EMP)', 'Index / Key Lookup', '#F8FAFC', '#64748B')}
+      ${svgArrow(95, 202, 140, 184, '1 row', '#059669')} ${svgArrow(285, 202, 235, 184)}
+      ${svgBox(20, 204, 170, 44, "σ Pname='Aquarius'", 'PROJECT (1 row)', '#ECFDF5', '#059669', '#065F46')}
+      ${svgBox(210, 204, 160, 44, 'WORKS_ON', 'idx_wo_pno', '#F8FAFC', '#64748B')}
+    </svg>`;
+    return `<svg viewBox="0 0 680 260">${defs}
+      ${svgBox(245, 10, 190, 40, 'π Lname (Final)', '160 rows | 0.33 ms', '#ECFDF5', '#059669', '#065F46')}
+      ${svgArrow(340, 68, 340, 52)}
+      ${svgBox(230, 70, 220, 42, '⋈ Essn = Ssn (Index)', 'Join only 160 tuples', '#ECFDF5', '#059669')}
+      ${svgArrow(190, 134, 270, 114, 'π Essn', '#2563EB')} ${svgArrow(490, 134, 410, 114, 'π Ssn,Lname', '#2563EB')}
+      ${svgBox(95, 136, 190, 42, '⋈ Pnumber = Pno', 'Pushed π cuts columns', '#ECFDF5', '#059669')}
+      ${svgBox(415, 136, 185, 42, 'σ Bdate>57 (EMP)', 'PK Seek Ssn=?', '#ECFDF5', '#059669')}
+      ${svgArrow(95, 198, 140, 180, 'π Pnumber', '#2563EB')} ${svgArrow(285, 198, 235, 180, 'π Essn,Pno', '#2563EB')}
+      ${svgBox(20, 200, 170, 46, "σ Pname='Aquarius'", '1 tuple (Covering Idx)', '#ECFDF5', '#059669')}
+      ${svgBox(210, 200, 160, 46, 'WORKS_ON', 'idx_wo_pno', '#ECFDF5', '#059669')}
+    </svg>`;
+  }
+
+  // 2. Semi-Join Trap / Unnesting
+  if (id === 'semijoin_trap' || id === 'subquery_unnesting') {
+    const isTrap = (id === 'semijoin_trap');
+    if (step <= 1) return `<svg viewBox="0 0 680 250">${defs}
+      ${svgBox(40, 80, 170, 70, isTrap ? 'DEPARTMENT' : 'EMPLOYEE (100k)', isTrap ? 'Dept #5 (1 row)' : 'Scan each row E', '#FEE2E2', '#DC2626', '#991B1B')}
+      ${svgArrow(215, 115, 345, 115, isTrap ? '1-to-N Join' : 'Loop 100k×', '#DC2626')}
+      ${svgBox(350, 40, 280, 155, isTrap ? 'EMPLOYEE (Salary > 200k)' : 'Correlated Subquery (DEPT)', isTrap ? 'Matches 12 employees → 12 duplicate rows!' : 'Re-run scalar query for every E row', '#FEF3C7', '#D97706', '#92400E')}
+    </svg>`;
+    return `<svg viewBox="0 0 680 250">${defs}
+      ${svgBox(40, 80, 190, 70, isTrap ? 'DEPARTMENT (125)' : 'DEPT (idx_dept_zip)', isTrap ? 'Outer Filter Set' : '1 row (Zip=30332)', '#ECFDF5', '#059669', '#065F46')}
+      ${svgArrow(235, 115, 365, 115, isTrap ? 'Semi-Join (S=)' : 'Index Join', '#059669')}
+      ${svgBox(370, 70, 260, 90, isTrap ? 'EXISTS / IN Match' : 'EMPLOYEE (idx_emp_dno)', isTrap ? 'Stops at 1st match → Accurate count!' : 'Fetches exact matching employees', '#ECFDF5', '#059669', '#065F46')}
+    </svg>`;
+  }
+
+  // 3. OP2 & OP3 (B+-Tree vs Table Scan on Disk Blocks)
+  if (id === 'op2_low_selectivity' || id === 'op3_high_selectivity') {
+    const isOp2 = (id === 'op2_low_selectivity');
+    const goodIsScan = isOp2;
+    if (step <= 1) return `<svg viewBox="0 0 680 250">${defs}
+      ${svgBox(240, 15, 200, 42, 'B+-Tree Root (idx_emp_dno)', 'x = 2 levels', '#EFF6FF', '#2563EB')}
+      ${svgArrow(340, 58, 170, 105)} ${svgArrow(340, 58, 510, 105)}
+      ${svgBox(60, 108, 220, 42, 'Leaf Pointers (RIDs)', isOp2 ? '>90,000 matching rows!' : '~800 matching rows (0.8%)', isOp2 ? '#FEE2E2' : '#ECFDF5', isOp2 ? '#DC2626' : '#059669')}
+      ${svgBox(400, 108, 220, 42, 'Disk Blocks (b = 2,000)', isOp2 ? 'Random I/O: CS6b = 5,004 > 2,000' : 'Index Seek: CS6a = 82 << 2,000', isOp2 ? '#FEE2E2' : '#ECFDF5', isOp2 ? '#DC2626' : '#059669')}
+      ${svgArrow(282, 130, 396, 130, isOp2 ? 'Thrashing!' : 'Fast Seek', isOp2 ? '#DC2626' : '#059669')}
+      ${svgBox(110, 180, 460, 50, isOp2 ? 'Warning: Index Range Scan is SLOWER than Full Table Scan!' : 'Success: High Selectivity makes B+-Tree Seek 24x cheaper!', isOp2 ? '#FEF2F2' : '#ECFDF5', isOp2 ? '#DC2626' : '#059669')}
+    </svg>`;
+    return `<svg viewBox="0 0 680 250">${defs}
+      ${svgBox(40, 45, 260, 140, 'S1a: Sequential Table Scan', goodIsScan ? 'CHOSEN: 2,000 sequential blocks' : 'REJECTED: Reads all 100k rows', goodIsScan ? '#ECFDF5' : '#FEE2E2', goodIsScan ? '#059669' : '#DC2626')}
+      ${svgBox(380, 45, 260, 140, 'S6: Secondary B+-Tree Index', !goodIsScan ? 'CHOSEN: ~82 block accesses' : 'REJECTED: 5,004 random block I/Os', !goodIsScan ? '#ECFDF5' : '#FEE2E2', !goodIsScan ? '#059669' : '#DC2626')}
+      ${svgArrow(305, 115, 375, 115, 'CBO Picks', '#2563EB')}
+    </svg>`;
+  }
+
+  // 4. Generic 4-Stage Pipeline SVG for remaining presets (View Merging, MV, Q2, Star Join, Top-k, Semantic)
+  const flowMap = {
+    view_merging: [
+      ['SALES / WORKS_ON (200k)', 'Full Scan', '#FEE2E2', '#DC2626'],
+      ['GROUP BY First', 'Huge temp table', '#FEF3C7', '#D97706'],
+      ['View Merging (QG → QT)', 'Push Pname=Aquarius', '#EFF6FF', '#2563EB'],
+      ['Filter → Late GROUP BY', 'Tiny subset!', '#ECFDF5', '#059669']
+    ],
+    materialized_view: [
+      ['100k EMPLOYEE', 'Live JOIN + GROUP BY', '#FEE2E2', '#DC2626'],
+      ['MV_DEPT_SUMMARY', '125 precomputed rows', '#EFF6FF', '#2563EB'],
+      ['3 Triggers (I/U/D)', 'Incremental sync', '#FEF3C7', '#D97706'],
+      ['Direct MV Read', '< 1 ms response', '#ECFDF5', '#059669']
+    ],
+    cost_join_q2: [
+      ['PROJECT (2,000)', "Plocation='Stafford' (10)", '#ECFDF5', '#059669'],
+      ['JOIN DEPARTMENT (50)', '6 block reads', '#EFF6FF', '#2563EB'],
+      ['JOIN EMPLOYEE (10k)', 'EMP_SSN idx (32 blocks)', '#EFF6FF', '#2563EB'],
+      ['Total Optimal Cost', '50 block accesses', '#ECFDF5', '#059669']
+    ],
+    star_join: [
+      ['DIM: PROJECT & EMP', 'Filter small dims first', '#EFF6FF', '#2563EB'],
+      ['Key Intersection', 'Narrow valid key set', '#FEF3C7', '#D97706'],
+      ['Probe FACT Index', 'idx_wo_pno / Essn', '#EFF6FF', '#2563EB'],
+      ['Aggregate Result', 'Avoids 200k Fact scan', '#ECFDF5', '#059669']
+    ],
+    topk_limit: [
+      ['100k EMPLOYEE', 'Full Scan + Sort', '#FEE2E2', '#DC2626'],
+      ['idx_emp_salary DESC', 'Pre-sorted B+-Tree', '#EFF6FF', '#2563EB'],
+      ['Stream Top Tuples', 'Zero TEMP B-TREE', '#FEF3C7', '#D97706'],
+      ['Stop at LIMIT 10', 'Instant Top-K', '#ECFDF5', '#059669']
+    ],
+    semantic_opt: [
+      ['EMP ⋈ DEPT', 'Redundant join', '#FEE2E2', '#DC2626'],
+      ['Inspect FK & NOT NULL', 'Dno → Dnumber valid', '#EFF6FF', '#2563EB'],
+      ['Join Elimination', 'Drop DEPARTMENT', '#FEF3C7', '#D97706'],
+      ['Single Table Scan', 'Check Dno IS NOT NULL', '#ECFDF5', '#059669']
+    ]
+  };
+  const items = flowMap[id] || flowMap.cost_join_q2;
+  let svg = `<svg viewBox="0 0 680 220">${defs}`;
+  items.forEach((it, idx) => {
+    const x = 18 + idx * 168;
+    const isCur = (idx === step);
+    const strokeW = isCur ? 3.5 : 1.5;
+    svg += `
+      <rect x="${x}" y="60" width="144" height="95" rx="10" fill="${it[2]}" stroke="${it[3]}" stroke-width="${strokeW}" ${isCur ? 'filter="drop-shadow(0 4px 6px rgba(0,0,0,0.14))"' : ''}/>
+      <text x="${x+72}" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="12" fill="#0F172A">${escapeHtml(it[0])}</text>
+      <text x="${x+72}" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#334155">${escapeHtml(it[1])}</text>
+    `;
+    if (idx < 3) svg += svgArrow(x + 144, 108, x + 166, 108);
+  });
+  svg += `</svg>`;
+  return svg;
+}
+
+const STEP_DETAILS = {
+  heuristic_aquarius: [
+    {t: "1. Canonical Tree", d: "Tích Đề-các toàn bộ (E × W) × P rồi mới lọc ở đỉnh."},
+    {t: "2. Push SELECT (σ)", d: "Đẩy điều kiện Pname='Aquarius' và Bdate xuống sát lá."},
+    {t: "3. Reorder Leaves", d: "Đảo PROJECT (chỉ còn 1 dòng) lên dẫn động đầu tiên."},
+    {t: "4. Equijoin & Push π", d: "Gộp (× + σ) thành ⋈ và cắt bớt cột thừa trung gian."}
+  ],
+  subquery_unnesting: [
+    {t: "1. Correlated EXISTS", d: "Truy vấn con chạy lặp lại cho từng dòng trong 100k EMPLOYEE."},
+    {t: "2. Decorrelation", d: "Khử khối lồng ghép vì D.Dnumber là khóa chính duy nhất."},
+    {t: "3. Index Seek (DEPT)", d: "Dùng idx_dept_zip tìm đúng 1 phòng ban Zip='30332'."},
+    {t: "4. Index Join (EMP)", d: "Nối thẳng sang idx_emp_dno lấy đúng nhân viên khớp."}
+  ],
+  semijoin_trap: [
+    {t: "1. Query Q(SJ)", d: "Đếm số DEPARTMENT có nhân viên lương > 200k."},
+    {t: "2. Inner Join Trap", d: "Unnest thành JOIN thường gây nhân bản sai kết quả!"},
+    {t: "3. Semi-Join (S=)", d: "Dùng EXISTS/IN: chỉ giữ mỗi phòng ban tối đa 1 lần."},
+    {t: "4. Accurate Count", d: "Trả về đúng số lượng phòng ban duy nhất."}
+  ],
+  op2_low_selectivity: [
+    {t: "1. Range Dno > 5", d: "Độ chọn thấp: khớp > 90% số dòng bảng EMPLOYEE."},
+    {t: "2. Secondary Range (S6b)", d: "Đọc ngẫu nhiên từng block rải rác tốn 5,004 block."},
+    {t: "3. Cost Check", d: "CS1a (2,000) < CS6b (5,004) nên chỉ mục bị loại."},
+    {t: "4. Choose S1a Scan", d: "Optimizer chọn quét tuần tự Full Table Scan."}
+  ],
+  op3_high_selectivity: [
+    {t: "1. Equality Dno = 5", d: "Độ chọn cao: chỉ khớp ~800 / 100,000 nhân viên."},
+    {t: "2. Linear Scan (S1a)", d: "Quét tuần tự 100k dòng tốn toàn bộ 2,000 block."},
+    {t: "3. B+-Tree Seek (S6a)", d: "Tra qua cây chỉ mục idx_emp_dno đến đúng lá."},
+    {t: "4. Choose S6a Index", d: "Chi phí rất nhỏ → Chọn Index Seek cực nhanh."}
+  ]
+};
+
+function getStepsForPreset(id) {
+  if (STEP_DETAILS[id]) return STEP_DETAILS[id];
+  return [
+    {t: "1. Initial Plan", d: "Kế hoạch ngây thơ chưa tối ưu tốn nhiều I/O / RAM."},
+    {t: "2. Algebraic Rewrite", d: "Áp dụng biến đổi tương đương hoặc loại bỏ thừa."},
+    {t: "3. Cost & Index", d: "Ước lượng chi phí qua System Catalog & chọn Index."},
+    {t: "4. Optimal Execution", d: "Thực thi nhanh nhất với kết quả chính xác 100%."}
+  ];
+}
+
+function renderSteps() {
+  const steps = getStepsForPreset(CURRENT_ID);
+  const list = document.getElementById('step-list');
+  list.innerHTML = steps.map((st, idx) => {
+    const cls = idx === 0 ? 'bad-step' : (idx === 3 ? 'good-step' : '');
+    return `
+      <div class="step-item ${cls} ${idx === CUR_STEP ? 'active' : ''}" onclick="setStep(${idx})">
+        <div class="step-head"><span>${escapeHtml(st.t)}</span><span>${idx+1}/4</span></div>
+        <div class="step-desc">${escapeHtml(st.d)}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('svg-step-badge').textContent = `Step ${CUR_STEP + 1} / ${steps.length}`;
+  document.getElementById('svg-canvas').innerHTML = getScenarioDiagram(CURRENT_ID, CUR_STEP);
+}
+
+function setStep(idx) {
+  CUR_STEP = (idx + 4) % 4;
+  renderSteps();
+}
+
+function stepMove(delta) {
+  clearInterval(STEP_TIMER);
+  setStep(CUR_STEP + delta);
+}
+
+function playSteps() {
+  clearInterval(STEP_TIMER);
+  setStep(0);
+  let count = 0;
+  STEP_TIMER = setInterval(() => {
+    count++;
+    setStep(CUR_STEP + 1);
+    if (count >= 3) clearInterval(STEP_TIMER);
+  }, 1100);
+}
+
+function renderPlanVisual(plan) {
+  if (!plan || !plan.length) return '<div class="p-node"><span class="p-tag">EMPTY</span><span>Không có dòng kế hoạch.</span></div>';
+  return plan.map(p => {
+    const d = p.detail || '';
+    let cls = '';
+    let tag = 'OP';
+    if (d.includes('SCAN') && !d.includes('USING INDEX') && !d.includes('COVERING INDEX')) { cls = 'scan'; tag = 'SCAN'; }
+    else if (d.includes('CORRELATED') || d.includes('TEMP B-TREE') || d.includes('MATERIALIZE')) { cls = 'temp'; tag = 'TEMP/SUB'; }
+    else if (d.includes('COVERING INDEX') || d.includes('SEARCH') || d.includes('USING INDEX')) { cls = 'search'; tag = 'INDEX'; }
+    return `<div class="p-node ${cls}"><span class="p-tag">${tag}</span><span>${escapeHtml(d)}</span></div>`;
+  }).join('');
+}
+
 function renderTable(cols, rows, limit=10) {
   if (!cols || !cols.length) return '<div style="color:#64748B; margin-top:8px;">Không có dữ liệu dòng trả về.</div>';
   const show = rows.slice(0, limit);
   let html = '<table class="data-table"><thead><tr>' + cols.map(c => `<th>${escapeHtml(c)}</th>`).join('') + '</tr></thead><tbody>';
-  for (const r of show) {
-    html += '<tr>' + r.map(v => `<td>${escapeHtml(v === null ? 'NULL' : v)}</td>`).join('') + '</tr>';
-  }
+  for (const r of show) html += '<tr>' + r.map(v => `<td>${escapeHtml(v === null ? 'NULL' : v)}</td>`).join('') + '</tr>';
   html += '</tbody></table>';
   return html;
 }
 
-function resetMetricsDisplay() {
+function filterGroup(prefix, btn) {
+  document.querySelectorAll('#cat-filters .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (prefix === 'all') {
+    FILTERED_PRESETS = PRESETS.slice();
+  } else if (prefix === '19.1') {
+    FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.1') || p.section.includes('19.2'));
+  } else if (prefix === '19.3') {
+    FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.3') || p.section.includes('19.4'));
+  } else if (prefix === '19.6') {
+    FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.6') || p.section.includes('19.7'));
+  } else {
+    FILTERED_PRESETS = PRESETS.filter(p => p.section.includes('19.8') || p.section.includes('19.10'));
+  }
+  populateDropdown();
+  if (FILTERED_PRESETS.length) selectPreset(FILTERED_PRESETS[0].id);
+}
+
+function populateDropdown() {
+  const sel = document.getElementById('scenario-select');
+  sel.innerHTML = FILTERED_PRESETS.map(p => `<option value="${p.id}">[${escapeHtml(p.section)}] ${escapeHtml(p.title)}</option>`).join('');
+}
+
+function prevNextPreset(delta) {
+  if (!FILTERED_PRESETS.length) return;
+  const idx = FILTERED_PRESETS.findIndex(p => p.id === CURRENT_ID);
+  const nextIdx = (idx + delta + FILTERED_PRESETS.length) % FILTERED_PRESETS.length;
+  selectPreset(FILTERED_PRESETS[nextIdx].id);
+}
+
+function selectPreset(id) {
+  CURRENT_ID = id;
+  clearInterval(STEP_TIMER);
+  CUR_STEP = 0;
+  document.getElementById('scenario-select').value = id;
+  const p = PRESETS.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('p-section').textContent = p.section;
+  document.getElementById('p-summary').textContent = p.summary;
+  document.getElementById('bad-label').textContent = p.bad_label;
+  document.getElementById('good-label').textContent = p.good_label;
+  document.getElementById('bad-sql').innerHTML = highlightSql(p.bad_sql);
+  document.getElementById('good-sql').innerHTML = highlightSql(p.good_sql);
+  document.getElementById('p-takeaway').innerHTML = `<strong>Ghi chú giáo trình:</strong> ${escapeHtml(p.takeaway)}`;
+  renderSteps();
+
   document.getElementById('m-bad').textContent = '--';
   document.getElementById('m-good').textContent = '--';
   document.getElementById('m-speed').textContent = '--';
@@ -1457,52 +1597,25 @@ function resetMetricsDisplay() {
   document.getElementById('m-rows-box').classList.remove('warn');
   document.getElementById('bad-time').textContent = '';
   document.getElementById('good-time').textContent = '';
-  document.getElementById('cmp-bar-bad').style.width = '0%';
-  document.getElementById('cmp-bar-good').style.width = '0%';
-  document.getElementById('cmp-val-bad').textContent = '--';
-  document.getElementById('cmp-val-good').textContent = '--';
-  const promptHtml = '<div class="plan-node other"><span class="plan-badge">READY</span><span>Sẵn sàng — Dự đoán kế hoạch rồi nhấn "Chạy so sánh (Run)".</span></div>';
-  document.getElementById('bad-plan').innerHTML = promptHtml;
-  document.getElementById('good-plan').innerHTML = promptHtml;
-  document.getElementById('sample-table-wrap').textContent = 'Nhấn "Chạy so sánh (Run)" để xem dữ liệu kết quả.';
-}
-
-function selectPreset(id) {
-  CURRENT_ID = id;
-  document.querySelectorAll('.preset-item').forEach(el => {
-    el.classList.toggle('active', el.dataset.id === id);
-  });
-  const p = PRESETS.find(x => x.id === id);
-  if (!p) return;
-  document.getElementById('p-section').textContent = p.section;
-  document.getElementById('p-title').textContent = p.title;
-  document.getElementById('p-summary').textContent = p.summary;
-  document.getElementById('bad-label').textContent = p.bad_label;
-  document.getElementById('good-label').textContent = p.good_label;
-  document.getElementById('bad-sql').innerHTML = highlightSql(p.bad_sql);
-  document.getElementById('good-sql').innerHTML = highlightSql(p.good_sql);
-  document.getElementById('p-takeaway').innerHTML = `<strong>Điểm nhấn Chương 19:</strong> ${escapeHtml(p.takeaway)}`;
-  renderFlow(id);
-  resetMetricsDisplay();
+  document.getElementById('bad-plan').innerHTML = '<div class="p-node"><span class="p-tag">WAIT</span><span>Bấm "Run Live Benchmark" để chạy thật.</span></div>';
+  document.getElementById('good-plan').innerHTML = '<div class="p-node"><span class="p-tag">WAIT</span><span>Bấm "Run Live Benchmark" để chạy thật.</span></div>';
+  document.getElementById('sample-table-wrap').textContent = 'Chưa chạy benchmark.';
 }
 
 async function runCurrentPreset() {
   if (!CURRENT_ID) return;
   const btn = document.getElementById('run-preset-btn');
   btn.disabled = true;
-  btn.textContent = 'Đang chạy...';
+  btn.textContent = 'Running...';
   try {
     const resp = await fetch(`/api/run-preset?id=${encodeURIComponent(CURRENT_ID)}`);
     const data = await resp.json();
-    if (!resp.ok) {
-      alert(data.error || 'Lỗi chạy benchmark');
-      return;
-    }
+    if (!resp.ok) { alert(data.error || 'Error'); return; }
     const bMs = data.bad.elapsed_ms;
     const gMs = data.good.elapsed_ms;
+    const pctSaved = bMs > 0 ? ((bMs - gMs) / bMs * 100).toFixed(1) : '0.0';
     document.getElementById('m-bad').textContent = `${bMs.toFixed(2)} ms`;
     document.getElementById('m-good').textContent = `${gMs.toFixed(2)} ms`;
-    const pctSaved = bMs > 0 ? ((bMs - gMs) / bMs * 100).toFixed(1) : '0.0';
     document.getElementById('m-speed').textContent = `${data.speedup}x (-${pctSaved}%)`;
 
     const rowsBox = document.getElementById('m-rows-box');
@@ -1510,140 +1623,87 @@ async function runCurrentPreset() {
       const bVal = (data.bad.rows && data.bad.rows[0]) ? data.bad.rows[0][0].toLocaleString() : data.bad.row_count;
       const gVal = (data.good.rows && data.good.rows[0]) ? data.good.rows[0][0].toLocaleString() : data.good.row_count;
       rowsBox.classList.add('warn');
-      document.getElementById('m-rows').textContent = `Bẫy sai: ${bVal} ≠ ${gVal}`;
+      document.getElementById('m-rows').textContent = `Sai: ${bVal} ≠ ${gVal}`;
     } else {
       rowsBox.classList.remove('warn');
-      document.getElementById('m-rows').textContent =
-        `${data.good.row_count.toLocaleString()} (${data.row_match ? 'Khớp 100%' : 'Khác biệt'})`;
+      document.getElementById('m-rows').textContent = `${data.good.row_count.toLocaleString()} (${data.row_match ? 'Khớp 100%' : 'Khác'})`;
     }
-
-    const maxMs = Math.max(bMs, gMs, 0.01);
-    document.getElementById('cmp-bar-bad').style.width = `${Math.max((bMs / maxMs) * 100, 2).toFixed(1)}%`;
-    document.getElementById('cmp-bar-good').style.width = `${Math.max((gMs / maxMs) * 100, 2).toFixed(1)}%`;
-    document.getElementById('cmp-val-bad').textContent = `${bMs.toFixed(2)} ms`;
-    document.getElementById('cmp-val-good').textContent = `${gMs.toFixed(2)} ms`;
 
     document.getElementById('bad-time').textContent = `${bMs.toFixed(2)} ms`;
     document.getElementById('good-time').textContent = `${gMs.toFixed(2)} ms`;
     document.getElementById('bad-plan').innerHTML = renderPlanVisual(data.bad.plan);
     document.getElementById('good-plan').innerHTML = renderPlanVisual(data.good.plan);
     document.getElementById('sample-table-wrap').innerHTML = renderTable(data.good.columns, data.good.rows, 10);
-    setFlowStep(3);
+    setStep(3);
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '&#9654; Chạy so sánh (Run)';
+    btn.innerHTML = '&#9654; Run Live Benchmark';
   }
 }
 
 async function runSandboxSql(explainOnly=false) {
   const sql = document.getElementById('sandbox-sql').value;
   const errBox = document.getElementById('sb-error');
-  const runBtn = document.getElementById('sb-run-btn');
-  const expBtn = document.getElementById('sb-exp-btn');
   errBox.style.display = 'none';
-  runBtn.disabled = true;
-  expBtn.disabled = true;
-  try {
-    const resp = await fetch('/api/run-sql', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({sql, explain_only: explainOnly})
-    });
-    const data = await resp.json();
-    if (!resp.ok) {
-      errBox.textContent = data.error || 'Lỗi truy vấn SQL';
-      errBox.style.display = 'block';
-      document.getElementById('sb-metrics').textContent = '';
-      return;
-    }
-    if (data.explain_only) {
-      document.getElementById('sb-metrics').textContent = 'Chế độ Chỉ xem EXPLAIN PLAN (Không quét dữ liệu thật)';
-      document.getElementById('sb-table').innerHTML = '';
-    } else {
-      document.getElementById('sb-metrics').textContent =
-        `Thời gian: ${data.elapsed_ms.toFixed(2)} ms | Số dòng: ${data.row_count.toLocaleString()}${data.truncated ? ' (hiện 20 dòng đầu)' : ''}`;
-      document.getElementById('sb-table').innerHTML = renderTable(data.columns, data.rows, 20);
-    }
-    document.getElementById('sb-plan').innerHTML = renderPlanVisual(data.plan);
-  } finally {
-    runBtn.disabled = false;
-    expBtn.disabled = false;
+  const resp = await fetch('/api/run-sql', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({sql, explain_only: explainOnly})
+  });
+  const data = await resp.json();
+  if (!resp.ok) { errBox.textContent = data.error || 'SQL Error'; errBox.style.display = 'block'; return; }
+  if (data.explain_only) {
+    document.getElementById('sb-metrics').textContent = 'EXPLAIN Only (Safe mode)';
+    document.getElementById('sb-table').innerHTML = '';
+  } else {
+    document.getElementById('sb-metrics').textContent = `${data.elapsed_ms.toFixed(2)} ms | Rows: ${data.row_count.toLocaleString()}`;
+    document.getElementById('sb-table').innerHTML = renderTable(data.columns, data.rows, 20);
   }
+  document.getElementById('sb-plan').innerHTML = renderPlanVisual(data.plan);
 }
 
 async function loadInit() {
   const metaResp = await fetch('/api/presets');
   const meta = await metaResp.json();
   PRESETS = meta.presets;
-  const listEl = document.getElementById('preset-list');
-  listEl.innerHTML = PRESETS.map(p => `
-    <button class="preset-item" data-id="${p.id}" onclick="selectPreset('${p.id}')">
-      <div class="preset-sec">${escapeHtml(p.section)}</div>
-      <div class="preset-title">${escapeHtml(p.title)}</div>
-    </button>
-  `).join('');
+  FILTERED_PRESETS = PRESETS.slice();
+  populateDropdown();
 
   const chipsEl = document.getElementById('sandbox-chips');
-  chipsEl.innerHTML = meta.snippets.map((s, idx) =>
-    `<button class="chip" data-idx="${idx}">${escapeHtml(s.label)}</button>`
-  ).join('');
-  chipsEl.querySelectorAll('.chip').forEach(btn => {
-    btn.onclick = () => {
-      document.getElementById('sandbox-sql').value = meta.snippets[btn.dataset.idx].sql;
-      document.getElementById('sb-error').style.display = 'none';
-      document.getElementById('sb-metrics').textContent = 'Đã nạp mẫu SQL — chọn Thực thi hoặc Chỉ xem EXPLAIN PLAN.';
-    };
-  });
+  chipsEl.innerHTML = meta.snippets.map((s, idx) => `<button class="pill" onclick="loadSnippet(${idx})">${escapeHtml(s.label)}</button>`).join('');
+  window._SNIPPETS = meta.snippets;
 
   const catResp = await fetch('/api/catalog');
   const cat = await catResp.json();
-  document.getElementById('db-badge').textContent = `SQLite ${cat.sqlite_version} • ${cat.db_size_mb} MB • 302k+ rows`;
+  document.getElementById('db-badge').textContent = `SQLite ${cat.sqlite_version} • ${cat.db_size_mb} MB • 302k rows`;
 
-  const totalSal = cat.salary_histogram.reduce((acc, x) => acc + x.count, 0) || 1;
+  const totalSal = cat.salary_histogram.reduce((a, x) => a + x.count, 0) || 1;
   const maxSal = Math.max(...cat.salary_histogram.map(x => x.count), 1);
-  document.getElementById('hist-bars').innerHTML = cat.salary_histogram.map(b => {
-    const pct = (b.count / totalSal * 100).toFixed(1);
-    return `
-      <div class="bar-row">
-        <div class="bar-label">${escapeHtml(b.bucket)}</div>
-        <div class="bar-track"><div class="bar-fill" style="width:${(b.count/maxSal*100).toFixed(1)}%"></div></div>
-        <div class="bar-val">${b.count.toLocaleString()} (${pct}%)</div>
-      </div>
-    `;
-  }).join('');
+  document.getElementById('hist-bars').innerHTML = cat.salary_histogram.map(b => `
+    <div class="bar-row"><div class="bar-label">${escapeHtml(b.bucket)}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${(b.count/maxSal*100).toFixed(1)}%"></div></div>
+    <div class="bar-val">${b.count.toLocaleString()} (${(b.count/totalSal*100).toFixed(1)}%)</div></div>
+  `).join('');
 
-  const totalSex = cat.sex_distribution.reduce((acc, x) => acc + x.count, 0) || 1;
+  const totalSex = cat.sex_distribution.reduce((a, x) => a + x.count, 0) || 1;
   const maxSex = Math.max(...cat.sex_distribution.map(x => x.count), 1);
-  document.getElementById('sex-bars').innerHTML = cat.sex_distribution.map(b => {
-    const pct = (b.count / totalSex * 100).toFixed(1);
-    return `
-      <div class="bar-row">
-        <div class="bar-label">Sex = '${escapeHtml(b.sex)}'</div>
-        <div class="bar-track"><div class="bar-fill" style="width:${(b.count/maxSex*100).toFixed(1)}%"></div></div>
-        <div class="bar-val">${b.count.toLocaleString()} (${pct}%)</div>
-      </div>
-    `;
-  }).join('');
+  document.getElementById('sex-bars').innerHTML = cat.sex_distribution.map(b => `
+    <div class="bar-row"><div class="bar-label">Sex = '${escapeHtml(b.sex)}'</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${(b.count/maxSex*100).toFixed(1)}%"></div></div>
+    <div class="bar-val">${b.count.toLocaleString()} (${(b.count/totalSex*100).toFixed(1)}%)</div></div>
+  `).join('');
 
   document.getElementById('cat-triggers').innerHTML = (cat.triggers || []).map(t => `
-    <div style="margin-bottom:10px;">
-      <div style="font-size:0.84rem; font-weight:700; color:var(--navy);">${escapeHtml(t.name)} (trên bảng ${escapeHtml(t.table)})</div>
-      <pre class="ddl-box">${escapeHtml(t.sql)}</pre>
-    </div>
-  `).join('') || '<div style="color:var(--muted);">Chưa có trigger.</div>';
-
-  document.getElementById('cat-tables').innerHTML = renderTable(
-    ['Bảng', 'Số dòng'],
-    cat.tables.map(t => [t.table, t.rows.toLocaleString()]),
-    20
-  );
-  document.getElementById('cat-stat1').innerHTML = renderTable(
-    ['Bảng', 'Chỉ mục', 'sqlite_stat1 (n_rows, avg_rows_per_key...)'],
-    cat.stat1.map(s => [s.table, s.index, s.stat]),
-    50
-  );
+    <div style="margin-bottom:8px;"><strong style="font-size:0.82rem;color:var(--navy);">${escapeHtml(t.name)}</strong><pre class="ddl-box">${escapeHtml(t.sql)}</pre></div>
+  `).join('');
+  document.getElementById('cat-tables').innerHTML = renderTable(['Table', 'Rows'], cat.tables.map(t => [t.table, t.rows.toLocaleString()]), 20);
+  document.getElementById('cat-stat1').innerHTML = renderTable(['Table', 'Index', 'sqlite_stat1'], cat.stat1.map(s => [s.table, s.index, s.stat]), 50);
 
   if (PRESETS.length) selectPreset(PRESETS[0].id);
+}
+
+function loadSnippet(idx) {
+  document.getElementById('sandbox-sql').value = window._SNIPPETS[idx].sql;
+  document.getElementById('sb-error').style.display = 'none';
 }
 
 loadInit();
